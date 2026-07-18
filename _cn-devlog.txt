@@ -1,0 +1,15 @@
+▲ Next.js 16.2.9 (Turbopack)
+- Local:         http://localhost:3002
+- Network:       http://192.168.100.8:3002
+- Environments: .env.local
+✓ Ready in 447ms
+
+ GET /catalog 200 in 1714ms (next.js: 679ms, application-code: 1035ms)
+ POST /catalog 200 in 130ms (next.js: 4ms, application-code: 126ms)
+  └─ ƒ trackEvent({"path":"/catalog","sessionId":"bb82cfbc-684a-46dc-b88b-9e46cd4a4cfd","type":"page_view"}) in 114ms app/actions.js
+ GET /product/r0001 200 in 1311ms (next.js: 953ms, application-code: 359ms)
+ POST /product/r0001 200 in 233ms (next.js: 14ms, application-code: 220ms)
+  └─ ƒ trackEvent({"path":"/product/r0001","productId":"r0001","sessionId":"bb82cfbc-684a-46dc-b88b-9e46cd4a4cfd","...":"1 item not stringified"}) in 210ms app/actions.js
+ GET / 200 in 414ms (next.js: 28ms, application-code: 386ms)
+ POST / 200 in 129ms (next.js: 3ms, application-code: 126ms)
+  └─ ƒ trackEvent({"path":"/","sessionId":"bb82cfbc-684a-46dc-b88b-9e46cd4a4cfd","type":"page_view"}) in 118ms app/actions.js
