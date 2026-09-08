@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Icon } from '@/components/primitives';
 import { signOutAction } from '@/app/admin/actions';
+import CnMark from '@/components/CnMark';
 
 const GROUPS = [
   { items: [['/admin', 'Tableau de bord', 'grid'], ['/admin/analytics', 'Analytics', 'chart']] },
@@ -18,9 +19,8 @@ export default function AdminNav({ counts = {}, email }) {
   return (
     <aside className="adm-side">
       <div className="adm-brand">
-        {/* Barre latérale sombre → variante claire du logo (/logos/cn.png). */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <span className="m"><img src="/logos/cn.png" alt="Central Network" width={40} height={40} /></span>
+        {/* Emblème « C » en SVG : net sur la barre latérale sombre comme ailleurs. */}
+        <span className="m"><CnMark size={40} /></span>
         <span>Central Network<small>Administration</small></span>
       </div>
       {GROUPS.map((g, gi) => (

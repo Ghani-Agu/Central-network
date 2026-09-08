@@ -115,7 +115,7 @@ export async function updateBrand(b) {
     id,
     name,
     short: s(b.short, 60) || name.slice(0, 14),
-    color: s(b.color, 20) || '#FF5A1F',
+    color: s(b.color, 20) || '#0E63E6',
     description: { fr: s(b.desc_fr, 1000) || '', en: s(b.desc_en, 1000) || '', ar: s(b.desc_ar, 1000) || '' },
     sort: Number.isFinite(parseInt(b.sort, 10)) ? parseInt(b.sort, 10) : 999,
   };
@@ -450,7 +450,7 @@ export async function saveAiConfig(cfg) {
     suggestions: {
       fr: splitLines(cfg.suggestions_fr), en: splitLines(cfg.suggestions_en), ar: splitLines(cfg.suggestions_ar),
     },
-    accent: s(cfg.accent, 20) || '#FF5A1F',
+    accent: s(cfg.accent, 20) || '#0E63E6',
     updated_at: new Date().toISOString(),
   };
   if (row.provider === 'dtech') {

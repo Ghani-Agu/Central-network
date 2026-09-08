@@ -24,7 +24,7 @@
 /* Porte-logo : le logo apporte déjà le bleu, on retire donc la pastille
    dégradée qui servait de repli quand il n'y avait qu'un « W ». */
 .adm-brand .m{flex:0 0 auto;width:40px;height:40px;display:grid;place-items:center}
-.adm-brand .m img{width:100%;height:100%;object-fit:contain;display:block}
+.adm-brand .m img,.adm-brand .m svg{width:100%;height:100%;object-fit:contain;display:block}
 .adm-brand small{display:block;font-weight:500;font-size:11px;opacity:.6;letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
 .adm-navlabel{font-size:10px;text-transform:uppercase;letter-spacing:.14em;opacity:.45;margin:16px 12px 5px;font-weight:700}
 .adm-navlink{display:flex;align-items:center;gap:12px;padding:10px 13px;border-radius:12px;color:rgba(234,241,248,.78);

@@ -26,7 +26,8 @@ export default function AiSettingsManager({ config, siteUrl }) {
     base_url: config?.base_url || '',
     widget_key: config?.widget_key || '',
     assistant: config?.assistant || 'Assistant Central Network',
-    accent: config?.accent || '#FF5A1F',
+    // #FF5A1F : ancien orange World Business Plus, remplacé par le bleu du site.
+    accent: (!config?.accent || /^#ff5a1f$/i.test(config.accent)) ? '#0E63E6' : config.accent,
     greeting_fr: config?.greeting?.fr || '', greeting_en: config?.greeting?.en || '', greeting_ar: config?.greeting?.ar || '',
     suggestions_fr: lines(config?.suggestions?.fr), suggestions_en: lines(config?.suggestions?.en), suggestions_ar: lines(config?.suggestions?.ar),
   });

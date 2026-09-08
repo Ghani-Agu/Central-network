@@ -19,8 +19,9 @@
 .quote-item-line i{color:var(--ink-3)}
 .quote-item-line span{font-weight:700;color:var(--ink)}
 
-/* Equal-size cards: categories ("Par catégorie") + brands ("Marques que nous distribuons") */
-.cat-grid, .brand-grid { grid-auto-rows: 1fr; align-items: stretch; }
+/* Equal-size cards: brands ("Marques que nous distribuons"). Les catégories
+   sont passées en rail horizontal (.cat-track), plus de grille à égaliser. */
+.brand-grid { grid-auto-rows: 1fr; align-items: stretch; }
 .cat-card, .brand-card { height: 100%; width: 100%; }   /* buttons shrink to content by default — force full cell width */
 .cat-card .cat-foot { margin-top: auto; }
 .brand-card .brand-card-name { flex: 1 1 auto; }
@@ -70,8 +71,8 @@ html, body { overflow-x: visible; }
    Mobile shopping experience — dense, app-like grids (Temu/Amazon style)
    ============================================================================ */
 @media (max-width: 700px) {
-  /* Product, category & brand grids stay 2 columns — never one giant card */
-  .prod-grid, .cat-grid, .brand-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  /* Product & brand grids stay 2 columns — never one giant card */
+  .prod-grid, .brand-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 
   /* Compact category tiles — la photo reste plein cadre (voir atlas.css),
      seuls le texte et le pied de tuile se resserrent. */
@@ -83,8 +84,8 @@ html, body { overflow-x: visible; }
   .brand-card-mark { width: 40px; height: 40px; font-size: 15px; }
   .brand-card-name { font-size: 13px; }
 
-  /* Best-sellers carousel: show ~2 per view so it feels like browsing */
-  .car-track { grid-auto-columns: 56%; gap: 14px; }
+  /* Les rails (produits et catégories) sont dimensionnés dans atlas.css §15 :
+     rien à redéfinir ici, sinon la largeur des cellules se contredit. */
 }
 
 /* ===== App-like bottom navigation (mobile only) ===== */
@@ -198,11 +199,11 @@ html, body { overflow-x: visible; }
   .prod-grid > * { min-width: 0; }
   .pcard-wrap { transform: none !important; }        /* kill desktop tilt transform on touch */
 
-  /* Compact product card. La fiche n'a plus de châssis (voir atlas.css) :
-     c'est la vignette qui porte le coin arrondi et l'ombre, pas la carte. */
-  .pcard { border-radius: 0; box-shadow: none; }
-  .pcard-media { aspect-ratio: 1 / 1; border-radius: 14px; }
-  .pcard-body { padding: 0 2px; gap: 3px; }
+  /* Compact product card. La carte garde son châssis (voir atlas.css §5) :
+     c'est lui qui rend chaque produit lisible sur le fond ivoire. Seules les
+     tailles de texte se resserrent ici. */
+  .pcard-media { aspect-ratio: 1 / 1; }
+  .pcard-body { padding: 10px 11px 11px; gap: 3px; }
   .pcard-cat { font-size: 9px; letter-spacing: .04em; }
   .pcard-title { font-size: 12.5px; line-height: 1.25; min-height: 2.3em; -webkit-line-clamp: 2; font-weight: 600; }
   .pcard-meta { gap: 5px; }
@@ -253,7 +254,7 @@ html, body { overflow-x: visible; }
 
 @media (max-width: 400px) {
   .prod-grid { gap: 10px; }
-  .pcard-body { padding: 0 1px; }
+  .pcard-body { padding: 9px 10px 10px; }
   .pcard-title { font-size: 12px; }
   .cat-hero-title { font-size: 20px; }
   .prod-img-glyph svg { width: 50px; height: 50px; }

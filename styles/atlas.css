@@ -24,6 +24,9 @@
   /* Bleu Central Network conservé, teintes recalées sur le nouveau fond */
   --accent:#0E63E6;
   --tint-blue:#E9F1FE; --tint-blue-2:#F3F7FE;
+  /* Quatrième teinte des cartes « Pourquoi » — les autres (vert, ambre)
+     existent déjà dans styles.css. */
+  --violet:#7A4DD6;
 
   /* Typographie : Manrope prend la place du display, Hanken garde le corps,
      JetBrains Mono signe les libellés techniques (kickers, prix, méta). */
@@ -63,9 +66,11 @@ h1,h2,h3,h4{ font-family:var(--font-display),var(--font-body),sans-serif; }
 .kicker svg{ display:none; }              /* la pastille remplace l'icône */
 [dir="rtl"] .kicker{ letter-spacing:.05em; }
 
-/* Titres de section : grands, serrés, alignés sur la ligne de base du bouton. */
-.sec{ padding:clamp(58px,8.5vw,120px) 0; }
-.sec-head{ align-items:flex-end; margin-bottom:clamp(30px,4vw,58px); }
+/* Titres de section : grands, serrés, alignés sur la ligne de base du bouton.
+   Les respirations de Blida (jusqu'à 128px) creusaient trop de vide ici : ce
+   catalogue a plus de sections, elles se suivent donc de plus près. */
+.sec{ padding:clamp(38px,4.6vw,64px) 0; }
+.sec-head{ align-items:flex-end; margin-bottom:clamp(20px,2.4vw,32px); }
 .sec-head-l{ display:flex; flex-direction:column; gap:14px; }
 .sec-title{ font-size:clamp(28px,4.2vw,52px); font-weight:800; letter-spacing:-.035em; line-height:1.04; }
 .sec-sub{ font-size:clamp(15px,1.4vw,17.5px); color:var(--ink-2); line-height:1.5; max-width:52ch; margin-top:0; }
@@ -111,20 +116,27 @@ h1,h2,h3,h4{ font-family:var(--font-display),var(--font-body),sans-serif; }
 .search-field:focus-within{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(14,99,230,.14); }
 .annbar{ font-family:var(--font-mono); font-size:11.5px; letter-spacing:.06em; }
 
-/* ── 5. Fiches produit : sans châssis, l'image porte la carte ─────────────── */
-.prod-grid{ gap:clamp(22px,2.2vw,34px) clamp(16px,1.8vw,26px); }
+/* ── 5. Fiches produit ────────────────────────────────────────────────────────
+   Sans châssis, les fiches se noyaient dans le fond ivoire : on ne voyait plus
+   où commençait et finissait un produit. Elles redeviennent donc de vraies
+   cartes — surface blanche, filet, ombre — mais gardent la vignette carrée et
+   la typographie éditoriale. */
+.prod-grid{ gap:clamp(14px,1.6vw,20px); }
 .pcard{
-  background:none; border:0; border-radius:0; overflow:visible; box-shadow:none;
-  display:flex; flex-direction:column; gap:15px;
-  transition:transform .42s var(--ease);
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  overflow:hidden; box-shadow:var(--sh-1);
+  display:flex; flex-direction:column; gap:0;
+  transition:transform .32s var(--ease),box-shadow .32s var(--ease),border-color .32s var(--ease);
 }
 .pcard::after{ display:none; }                    /* anneau bleu hérité de Sentinel */
-.pcard:hover{ transform:translateY(-5px); box-shadow:none; }
-.pcard-media{
-  position:relative; aspect-ratio:1/1; border-radius:var(--radius-lg); overflow:hidden;
-  background:var(--paper-2); transition:box-shadow .42s var(--ease);
+.pcard:hover{
+  transform:translateY(-4px); box-shadow:var(--sh-2);
+  border-color:color-mix(in oklab,var(--accent) 30%,var(--line));
 }
-.pcard:hover .pcard-media{ box-shadow:var(--sh-3); }
+.pcard-media{
+  position:relative; aspect-ratio:1/1; border-radius:0; overflow:hidden;
+  background:var(--surface-2); border-bottom:1px solid var(--line-2);
+}
 .pcard-media .prod-img{ position:absolute; inset:0; height:100%; border-radius:0; transition:transform .72s var(--ease); }
 /* La photo produit posait son propre fond blanc : ici c'est la tuile qui donne
    le fond (gris papier), l'image flotte dessus avec sa marge. */
@@ -132,55 +144,33 @@ h1,h2,h3,h4{ font-family:var(--font-display),var(--font-body),sans-serif; }
 .pcard-media img{ width:100%; height:100%; object-fit:contain; }
 .pcard:hover .pcard-media .prod-img{ transform:scale(1.045); }
 .pcard-quick{
-  width:auto; height:auto; inset-inline:14px; bottom:14px; inset-inline-end:auto;
-  border-radius:999px; padding:10px 14px; background:var(--surface); color:var(--ink);
+  width:38px; height:38px; inset-inline:auto; inset-inline-end:10px; bottom:10px; padding:0;
+  border-radius:999px; background:var(--surface); color:var(--ink);
   border:1px solid var(--line); box-shadow:var(--sh-1);
   display:inline-flex; align-items:center; justify-content:center;
   opacity:0; transform:translateY(8px); transition:opacity .3s var(--ease),transform .3s var(--ease),background .2s,color .2s;
 }
 .pcard:hover .pcard-quick,.pcard:focus-within .pcard-quick{ opacity:1; transform:none; }
-.pcard-quick:hover{ background:var(--ink); color:#fff; border-color:var(--ink); }
-.pcard-body{ padding:0 2px; gap:5px; }
-.pcard-cat{ font-family:var(--font-mono); font-size:10.5px; font-weight:500; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3); }
-.pcard-title{ font-family:var(--font-display); font-size:17px; font-weight:700; letter-spacing:-.02em; line-height:1.22; color:var(--ink); }
+.pcard-quick:hover{ background:var(--accent); color:#fff; border-color:transparent; }
+.pcard-body{ padding:13px 14px 14px; gap:5px; flex:1; }
+.pcard-cat{ font-family:var(--font-mono); font-size:10px; font-weight:500; letter-spacing:.13em; text-transform:uppercase; color:var(--accent); }
+.pcard-title{ font-family:var(--font-display); font-size:15px; font-weight:700; letter-spacing:-.02em; line-height:1.25; color:var(--ink); }
 .pcard-rev{ font-family:var(--font-mono); font-size:11px; letter-spacing:.02em; }
-.pcard-foot{ border-top:0; padding-top:6px; margin-top:6px; }
-.pcard-price{ font-family:var(--font-mono); font-size:13px; font-weight:600; letter-spacing:-.01em; }
-.pcard-go{ font-size:12.5px; }
+.pcard-foot{ border-top:1px solid var(--line-2); padding-top:10px; margin-top:10px; }
+.pcard-price{ font-family:var(--font-mono); font-size:12.5px; font-weight:600; letter-spacing:-.01em; color:var(--ink); }
+.pcard-go{ font-size:12.5px; font-weight:600; }
 .pbadge{ font-family:var(--font-mono); font-size:9.5px; letter-spacing:.13em; text-transform:uppercase; border-radius:999px; padding:5px 9px; }
 
-/* ── 6. Catégories : tuiles blanches, photo en tête ───────────────────────── */
-.cat-grid{ gap:clamp(14px,1.8vw,22px); }
-.cat-card{
-  padding:0; gap:0; overflow:hidden; background:var(--surface);
-  border:1px solid var(--line); border-radius:var(--radius-lg); box-shadow:none;
-  transition:transform .38s var(--ease),box-shadow .38s var(--ease),border-color .3s;
-}
-.cat-card:hover{ transform:translateY(-5px); box-shadow:var(--sh-2); border-color:var(--line-2); }
-/* La photo passait en filigrane derrière le texte (ui-2026.css). Ici elle
-   redevient une vraie image en tête de tuile — d'où le retour à z-index/inset
-   normaux, l'opacité pleine et la suppression du voile ::before. */
+/* ── 6. Catégories ────────────────────────────────────────────────────────────
+   Les tuiles sont entièrement décrites en §16, et vivent dans un rail
+   horizontal (.cat-track) plutôt qu'une grille. Il ne reste ici que la mise à
+   zéro des décorations héritées de ui-2026.css et sentinel.css : la photo en
+   filigrane derrière le texte, son voile, l'anneau bleu et le trait « shine ».
+   Attention : `.cat-card.has-img::before` est plus spécifique que le liseré de
+   §16 — c'est pourquoi seul `::after` est neutralisé ici. */
 .cat-card.has-img{ isolation:auto; }
-.cat-card.has-img::before{ display:none; }
-.cat-card::after{ display:none; }                  /* liseré + anneau hérités */
-.cat-card.has-img .cat-photo{ position:relative; inset:auto; z-index:0; display:block; aspect-ratio:16/10; background:var(--paper-2); overflow:hidden; }
-.cat-card.has-img .cat-photo img,
-[data-theme="dark"] .cat-card.has-img .cat-photo img{ width:100%; height:100%; object-fit:cover; opacity:1; transition:transform .7s var(--ease); }
-.cat-card.has-img:hover .cat-photo img{ opacity:1; transform:scale(1.05); }
-.cat-card .cat-ico{
-  position:absolute; top:14px; inset-inline-start:14px; z-index:2;
-  width:40px; height:40px; border-radius:12px;
-  background:color-mix(in oklab,var(--surface) 88%,transparent);
-  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
-  color:var(--accent); box-shadow:var(--sh-1);
-}
-.cat-card:hover .cat-ico{ transform:none; background:var(--accent); color:#fff; }
-.cat-card .cat-ico svg{ width:20px; height:20px; }
-.cat-card:not(.has-img) .cat-ico{ position:relative; top:auto; inset-inline-start:auto; margin:20px 20px 0; width:46px; height:46px; }
-.cat-name{ font-family:var(--font-display); font-size:16.5px; font-weight:700; letter-spacing:-.02em; margin:16px 18px 0; }
-.cat-blurb{ font-size:13px; color:var(--ink-2); margin:5px 18px 0; }
-.cat-foot{ margin:12px 18px 16px; }
-.cat-count{ font-family:var(--font-mono); font-size:11px; font-weight:500; letter-spacing:.06em; background:var(--surface-2); color:var(--ink-2); padding:4px 10px; }
+.cat-card.has-img::after{ display:none; }
+.cat-card::after{ display:none; }
 .cat-shine{ display:none; }
 
 /* ── 7. Marques : plaques calmes, logo centré ─────────────────────────────── */
@@ -208,7 +198,10 @@ h1,h2,h3,h4{ font-family:var(--font-display),var(--font-body),sans-serif; }
 .why-num{ font-family:var(--font-mono); font-weight:500; letter-spacing:.02em; opacity:.10; }
 
 /* ── 9. Carrousels ────────────────────────────────────────────────────────── */
-.car-track{ grid-auto-columns:clamp(240px,24vw,310px); gap:clamp(18px,2vw,30px); padding-bottom:10px; }
+.car-track{ grid-auto-columns:clamp(210px,20vw,255px); gap:clamp(14px,1.6vw,20px); padding-bottom:10px; }
+/* Rail catégories : mêmes commandes que les produits, tuiles plus étroites —
+   treize catégories en grille faisaient trois écrans de haut. */
+.cat-track{ grid-auto-columns:clamp(178px,16vw,215px); }
 .car-nav{
   width:44px; height:44px; border-radius:999px; background:var(--surface);
   border:1px solid var(--line); box-shadow:var(--sh-2); color:var(--ink);
@@ -217,8 +210,11 @@ h1,h2,h3,h4{ font-family:var(--font-display),var(--font-body),sans-serif; }
 
 /* ── 10. Bandeau clients & appel à l'action ───────────────────────────────── */
 .sec-clients{ padding-top:clamp(40px,5vw,64px); padding-bottom:clamp(40px,5vw,64px); }
-.client-logo img{ filter:grayscale(1); opacity:.42; transition:opacity .3s,filter .3s; }
-.client-logo:hover img{ filter:none; opacity:1; }
+/* Logos clients en couleur : ce sont des références, pas un décor. Le
+   désaturé à l'opacité .42 les rendait illisibles et faisait perdre l'argument
+   de confiance que la section porte. */
+.client-logo img{ filter:none; opacity:1; transition:transform .3s var(--ease); }
+.client-logo:hover img{ transform:scale(1.05); }
 .ctaband{ border-radius:var(--radius-lg); overflow:hidden; }
 .ctaband-in h2{ font-family:var(--font-display); font-size:clamp(25px,3.4vw,42px); font-weight:800; letter-spacing:-.035em; line-height:1.06; }
 
@@ -349,15 +345,306 @@ h1,h2,h3,h4{ font-family:var(--font-display),var(--font-body),sans-serif; }
 
 /* ── 15. Reprise mobile — les tuiles restent lisibles en 2 colonnes ───────── */
 @media (max-width:700px){
-  .prod-grid,.cat-grid,.brand-grid{ gap:14px; }
-  .pcard{ gap:11px; }
-  .pcard-title{ font-size:14.5px; }
-  .pcard-media{ border-radius:var(--radius); }
+  .prod-grid,.brand-grid{ gap:12px; }
+  .pcard-title{ font-size:13.5px; }
+  .pcard-body{ padding:10px 11px 11px; }
   .cat-card{ border-radius:var(--radius); }
-  .cat-name{ font-size:14px; margin:12px 12px 0; }
-  .cat-foot{ margin:8px 12px 12px; }
-  .cat-card .cat-ico{ width:34px; height:34px; border-radius:10px; top:10px; inset-inline-start:10px; }
-  .cat-card .cat-ico svg{ width:17px; height:17px; }
-  .why-card{ padding:24px 20px; }
-  .car-track{ grid-auto-columns:56%; gap:14px; }
+  .cat-card:not(.has-img) .cat-ico{ width:38px; height:38px; border-radius:12px; }
+  .cat-card:not(.has-img) .cat-ico svg{ width:19px; height:19px; }
+  .why-card{ padding:22px 20px; }
+  .car-track{ grid-auto-columns:62%; gap:12px; }
+  .cat-track{ grid-auto-columns:48%; }
+}
+
+/* ============================================================================
+   16. TUILES CATÉGORIE — photo en cadre, nom, pastille comptage, flèche ronde
+   ----------------------------------------------------------------------------
+   Chaque tuile porte une teinte (--cat-accent) qui ne se révèle qu'au survol :
+   liseré en haut, nom coloré, pastille et flèche pleines. Au repos la grille
+   reste blanche et calme, comme sur Blida Computer.
+   ============================================================================ */
+.cat-card.tone-azure { --cat-accent:#0E63E6; }
+.cat-card.tone-amber { --cat-accent:#C4770A; }
+.cat-card.tone-mint  { --cat-accent:#12876A; }
+.cat-card.tone-lilac { --cat-accent:#7A4DD6; }
+.cat-card.tone-coral { --cat-accent:#D2452F; }
+.cat-card.tone-sky   { --cat-accent:#0E7FA8; }
+
+.cat-card{
+  position:relative; overflow:hidden; isolation:isolate;
+  display:flex; flex-direction:column; justify-content:flex-start; gap:0; padding:0;
+  text-align:start; background:var(--surface);
+  border:1px solid var(--line); border-radius:var(--radius-lg); box-shadow:var(--sh-1);
+  transition:transform .38s var(--ease),box-shadow .38s var(--ease),border-color .3s var(--ease);
+}
+/* Le sélecteur `.has-img` est répété exprès : ui-2026.css pose un voile en
+   `.cat-card.has-img::before`, plus spécifique que `.cat-card::before`. Sans
+   cette seconde forme, les tuiles avec photo perdaient leur liseré coloré. */
+.cat-card::before,
+.cat-card.has-img::before{
+  content:""; position:absolute; inset-inline:0; top:0; bottom:auto; height:3px; z-index:3;
+  background:var(--cat-accent,var(--accent)); opacity:0;
+  transform:scaleX(.25); transform-origin:left center;
+  transition:opacity .3s var(--ease),transform .5s var(--ease);
+}
+[dir="rtl"] .cat-card::before,
+[dir="rtl"] .cat-card.has-img::before{ transform-origin:right center; }
+.cat-card:hover{
+  transform:translateY(-6px);
+  border-color:color-mix(in oklab,var(--cat-accent,var(--accent)) 40%,var(--line));
+  box-shadow:0 26px 50px -26px color-mix(in oklab,var(--cat-accent,var(--accent)) 52%,transparent),
+             0 2px 6px rgba(16,26,44,.05);
+}
+.cat-card:hover::before,
+.cat-card.has-img:hover::before{ opacity:1; transform:scaleX(1); }
+
+/* Cadre photo : format paysage — le carré d'origine rendait les tuiles hautes
+   comme des affiches, alors qu'il s'agit d'une entrée de menu. */
+.cat-card .cat-photo{
+  position:relative; inset:auto; z-index:0; display:block;
+  width:100%; aspect-ratio:16/10; border-radius:0; overflow:hidden; box-shadow:none;
+  background:
+    radial-gradient(76% 64% at 50% 56%, color-mix(in oklab,var(--cat-accent,var(--accent)) 14%,transparent) 0%, transparent 70%),
+    linear-gradient(180deg,var(--surface) 0%,var(--surface-2) 100%);
+  display:grid; place-items:center;
+}
+/* Image posée dans /admin/categories : elle est cadrée pour ça, elle remplit. */
+.cat-card.has-img .cat-photo img,
+[data-theme="dark"] .cat-card.has-img .cat-photo img{
+  width:100%; height:100%; object-fit:cover; opacity:1;
+  transition:transform .7s var(--ease);
+}
+/* `opacity` est répété exprès : ui-2026.css remet .30 au survol pour la photo
+   en filigrane d'origine. Sans ça la tuile pâlirait quand on la survole. */
+.cat-card.has-img:hover .cat-photo img{ transform:scale(1.06); opacity:1; }
+
+/* ── Composition « rayon » ────────────────────────────────────────────────────
+   À défaut d'image dédiée, la tuile compose 1 à 3 vraies photos du rayon : une
+   principale au centre, deux en appui de part et d'autre, un peu plus petites
+   et légèrement en retrait. Les photos produit sont détourées sur blanc, donc
+   `multiply` fait disparaître ce blanc et les pose sur le fond teinté ; et on
+   les CONTIENT au lieu de les rogner — un « cover » couperait la tête des
+   caméras et des platines. */
+.cat-card.has-prod .cat-photo{ display:block; }
+/* Sélecteur volontairement long : ui-2026.css pose `.cat-photo img` (0,1,1)
+   avec `opacity:.20` et `object-fit:cover` pour l'ancienne photo en filigrane.
+   Un simple `.cat-shot` (0,1,0) perdrait contre lui. */
+.cat-card.has-prod .cat-photo .cat-shot{
+  position:absolute; top:50%; object-fit:contain; opacity:1;
+  mix-blend-mode:multiply;
+  transition:transform .55s var(--ease),opacity .3s var(--ease);
+}
+[data-theme="dark"] .cat-card.has-prod .cat-photo .cat-shot{ mix-blend-mode:normal; }
+
+/* Une seule photo : elle occupe le cadre, bien au centre. */
+.shots-1 .cat-shot.s0{ inset-inline:0; width:100%; height:78%; transform:translateY(-50%); }
+.cat-card.has-prod:hover .shots-1 .cat-shot.s0{ transform:translateY(-50%) scale(1.05); }
+
+/* Deux photos : côte à côte, la principale un peu plus grande. */
+.shots-2 .cat-shot.s0{ inset-inline-start:3%; width:52%; height:74%; transform:translateY(-50%); }
+.shots-2 .cat-shot.s1{ inset-inline-end:3%; width:42%; height:58%; transform:translateY(-50%); opacity:.92; }
+.cat-card.has-prod:hover .shots-2 .cat-shot.s0{ transform:translateY(-50%) scale(1.05); }
+.cat-card.has-prod:hover .shots-2 .cat-shot.s1{ transform:translateY(-50%) scale(1.04); opacity:1; }
+
+/* Trois photos : la principale au centre devant, deux en appui derrière. */
+.shots-3 .cat-shot.s0{
+  inset-inline-start:50%; width:46%; height:76%; z-index:2;
+  transform:translate(-50%,-50%);
+}
+.shots-3 .cat-shot.s1{ inset-inline-start:1%; width:34%; height:52%; transform:translateY(-50%); opacity:.88; }
+.shots-3 .cat-shot.s2{ inset-inline-end:1%; width:34%; height:52%; transform:translateY(-50%); opacity:.88; }
+.cat-card.has-prod:hover .shots-3 .cat-shot.s0{ transform:translate(-50%,-50%) scale(1.06); }
+.cat-card.has-prod:hover .shots-3 .cat-shot.s1{ transform:translateY(-50%) translateX(-4%) scale(1.03); opacity:1; }
+.cat-card.has-prod:hover .shots-3 .cat-shot.s2{ transform:translateY(-50%) translateX(4%) scale(1.03); opacity:1; }
+/* En RTL les deux satellites permutent : `inset-inline` s'en charge, seul le
+   décalage au survol doit être inversé à la main. */
+[dir="rtl"] .cat-card.has-prod:hover .shots-3 .cat-shot.s1{ transform:translateY(-50%) translateX(4%) scale(1.03); }
+[dir="rtl"] .cat-card.has-prod:hover .shots-3 .cat-shot.s2{ transform:translateY(-50%) translateX(-4%) scale(1.03); }
+/* Sans photo : l'icône de la catégorie occupe le cadre. */
+.cat-card:not(.has-img) .cat-ico{
+  position:static; margin:0; width:46px; height:46px; border-radius:14px;
+  background:color-mix(in oklab,var(--cat-accent,var(--accent)) 12%,var(--surface));
+  color:var(--cat-accent,var(--accent)); box-shadow:none; backdrop-filter:none;
+  display:grid; place-items:center; transition:transform .4s var(--ease);
+}
+.cat-card:not(.has-img):hover .cat-ico{ transform:scale(1.06) rotate(-5deg); background:var(--cat-accent,var(--accent)); color:#fff; }
+
+.cat-card .cat-body{
+  display:flex; flex-direction:column; gap:6px; flex:1;
+  padding:11px 12px 12px; border-top:1px solid var(--line-2); background:var(--surface); z-index:1;
+}
+.cat-card .cat-name{
+  margin:0; font-family:var(--font-display); font-weight:700;
+  font-size:14px; line-height:1.26; letter-spacing:-.015em;
+  color:var(--ink); min-height:2.52em; transition:color .18s var(--ease);
+}
+.cat-card:hover .cat-name{ color:var(--cat-accent,var(--accent)); }
+/* Le sous-titre sur deux lignes doublait la hauteur de la tuile : une ligne,
+   coupée proprement. */
+.cat-card .cat-blurb{
+  margin:0; font-size:11.5px; color:var(--ink-3); line-height:1.4;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.cat-card .cat-foot{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin:auto 0 0; padding:0; }
+.cat-card .cat-count{
+  font-family:var(--font-mono); font-size:10px; font-weight:600; letter-spacing:.06em;
+  text-transform:uppercase; white-space:nowrap; padding:4px 9px; border-radius:999px;
+  color:color-mix(in oklab,var(--cat-accent,var(--accent)) 78%,var(--ink));
+  background:color-mix(in oklab,var(--cat-accent,var(--accent)) 11%,transparent);
+}
+.cat-card .cat-arrow{
+  flex:0 0 auto; width:28px; height:28px; border-radius:999px;
+  display:inline-flex; align-items:center; justify-content:center;
+  background:color-mix(in oklab,var(--cat-accent,var(--accent)) 10%,transparent);
+  color:var(--cat-accent,var(--accent));
+  transition:background .2s var(--ease),color .2s var(--ease),transform .3s var(--spring);
+}
+.cat-card:hover .cat-arrow{ background:var(--cat-accent,var(--accent)); color:#fff; transform:translateX(3px); }
+[dir="rtl"] .cat-card:hover .cat-arrow{ transform:translateX(-3px); }
+[dir="rtl"] .cat-card .cat-arrow svg{ transform:scaleX(-1); }
+
+/* ============================================================================
+   17. CARTES « POURQUOI » — métier, chiffre, liste, lien
+   ============================================================================ */
+/* Chaque carte est enveloppée dans un <Reveal> : c'est lui le vrai élément de
+   grille, il doit donc s'étirer pour que les quatre cartes finissent à la même
+   hauteur quel que soit le nombre de puces. */
+.why-grid{ grid-auto-rows:1fr; align-items:stretch; }
+.why-grid > *{ height:100%; }
+.why-card{
+  position:relative; overflow:hidden; isolation:isolate;
+  width:100%; height:100%; text-align:start;
+  display:flex; flex-direction:column;
+  padding:26px 24px; border-radius:var(--radius-lg);
+  background:var(--surface); border:1px solid var(--line); box-shadow:none; color:var(--ink);
+  transition:transform .36s var(--ease),box-shadow .36s var(--ease),border-color .36s var(--ease);
+}
+.why-card::before{
+  content:""; position:absolute; inset-inline:0; top:0; height:3px;
+  background:var(--wc,var(--accent)); transform:scaleX(0); transform-origin:left;
+  transition:transform .42s var(--ease);
+}
+[dir="rtl"] .why-card::before{ transform-origin:right; }
+.why-card::after{
+  content:""; position:absolute; inset:0; z-index:-1; opacity:0;
+  background:radial-gradient(130% 90% at 100% 0%, color-mix(in oklab,var(--wc,var(--accent)) 15%,transparent), transparent 58%);
+  transition:opacity .42s var(--ease);
+}
+.why-card:hover{
+  transform:translateY(-6px);
+  border-color:color-mix(in oklab,var(--wc,var(--accent)) 42%,var(--line));
+  box-shadow:0 26px 54px -26px color-mix(in oklab,var(--wc,var(--accent)) 60%,transparent);
+}
+.why-card:hover::before{ transform:scaleX(1); }
+.why-card:hover::after{ opacity:1; }
+
+.why-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; }
+.why-ico,.why-card:hover .why-ico{
+  width:46px; height:46px; border-radius:13px; display:inline-flex; align-items:center; justify-content:center;
+  color:var(--wc,var(--accent));
+  background:color-mix(in oklab,var(--wc,var(--accent)) 12%,var(--surface));
+  border:1px solid color-mix(in oklab,var(--wc,var(--accent)) 22%,transparent);
+  box-shadow:none;
+  transition:transform .42s var(--ease),background .36s var(--ease),color .36s var(--ease);
+}
+.why-card:hover .why-ico{ background:var(--wc,var(--accent)); color:#fff; transform:translateY(-2px) rotate(-6deg); }
+.why-num{
+  position:static; font-family:var(--font-mono); font-size:12px; font-weight:500; letter-spacing:.18em;
+  opacity:1; color:color-mix(in oklab,var(--wc,var(--accent)) 70%,var(--ink-3));
+}
+.why-card h3{ font-family:var(--font-display); font-size:18.5px; font-weight:700; letter-spacing:-.02em; line-height:1.2; margin:0 0 9px; }
+.why-card > p{ color:var(--ink-3); font-size:13.5px; line-height:1.5; margin:0 0 16px; }
+.why-bullets{
+  list-style:none; margin:0 0 18px; padding:16px 0 0;
+  border-top:1px solid var(--line-2); display:grid; gap:9px;
+}
+.why-bullets li{ position:relative; padding-inline-start:19px; font-size:12.5px; color:var(--ink-2); line-height:1.4; }
+.why-bullets li::before{
+  content:""; position:absolute; inset-inline-start:0; top:6px;
+  width:7px; height:7px; border-radius:999px; background:var(--wc,var(--accent));
+}
+.why-more{
+  margin-top:auto; display:inline-flex; align-items:center; gap:7px;
+  font-size:13px; font-weight:600; color:var(--wc,var(--accent));
+}
+.why-more svg{ transition:transform .28s var(--ease); }
+.why-card:hover .why-more svg{ transform:translateX(4px); }
+[dir="rtl"] .why-card:hover .why-more svg{ transform:translateX(-4px); }
+[dir="rtl"] .why-more svg{ transform:scaleX(-1); }
+
+/* ============================================================================
+   18. PIED DE PAGE SOMBRE — filet dégradé, contacts iconographiés
+   ============================================================================ */
+.ftr{
+  position:relative; overflow:hidden; margin-top:0;
+  background:var(--ink-dark); color:var(--on-dark); border-top:0;
+}
+.ftr::before{
+  content:""; position:absolute; top:0; inset-inline:0; height:3px; opacity:.9;
+  background:linear-gradient(90deg,var(--accent),#7A4DD6 32%,var(--amber) 66%,var(--green));
+}
+.ftr-top{ padding-top:clamp(56px,7vw,88px); }
+.ftr .logo-txt b{ color:#fff; }
+.ftr .logo-txt i{ color:var(--cyan); }
+.ftr-slogan{ color:rgba(234,241,248,.72); }
+.ftr-contact{ gap:11px; color:rgba(234,241,248,.86); }
+.ftr-contact span,.ftr-contact a{ align-items:flex-start; font-size:13.5px; line-height:1.45; }
+.ftr-contact svg{ flex-shrink:0; margin-top:2px; opacity:.55; }
+.ftr-wa{ color:var(--wa); }
+.ftr-col h4{ color:rgba(160,178,198,.9); font-family:var(--font-mono); font-size:10.5px; letter-spacing:.16em; }
+.ftr-col button{ color:rgba(219,230,242,.88); font-size:14.5px; }
+.ftr-col button:hover{ color:#fff; }
+.ftr-news p{ color:rgba(160,178,198,.85); }
+.ftr-news-ok{ color:var(--green); }
+.ftr-form input{
+  background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16); color:#fff;
+}
+.ftr-form input::placeholder{ color:rgba(234,241,248,.42); }
+.ftr-form input:focus{ border-color:var(--signal-400); background:rgba(255,255,255,.10); }
+.ftr-bot{
+  border-top:1px solid rgba(255,255,255,.10); color:rgba(160,178,198,.75);
+  font-family:var(--font-mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+}
+.ftr-badge{ color:var(--cyan); }
+/* Le pied sombre suit le fond ivoire : pas de bandeau clair entre les deux. */
+.page-shell + .ftr,.ftr{ margin-top:0; }
+
+/* ============================================================================
+   19. BOUTIQUE — en-tête avec compteurs, filtres calmes
+   ============================================================================ */
+.cat-hero{
+  background:linear-gradient(180deg,var(--tint-blue-2),var(--bg));
+  border-bottom:1px solid var(--line-2);
+  padding-bottom:clamp(22px,3vw,34px);
+}
+.cat-hero .wrap{ position:relative; }
+.cat-hero-title{ margin-top:10px; }
+.cat-hero-sub{ color:var(--ink-2); font-size:clamp(14px,1.4vw,16.5px); max-width:60ch; }
+/* Compteurs alignés à droite du titre, en chiffres monospace. */
+.cat-hero-stats{
+  display:flex; align-items:baseline; gap:clamp(14px,2.4vw,30px);
+  margin-top:18px; flex-wrap:wrap;
+}
+.cat-hero-stat{ display:inline-flex; align-items:baseline; gap:7px; }
+.cat-hero-stat b{
+  font-family:var(--font-display); font-size:clamp(20px,2.4vw,28px); font-weight:800;
+  letter-spacing:-.03em; color:var(--accent); line-height:1;
+}
+.cat-hero-stat span{ font-size:12.5px; color:var(--ink-3); }
+.cat-hero-stat + .cat-hero-stat{ padding-inline-start:clamp(14px,2.4vw,30px); border-inline-start:1px solid var(--line); }
+
+.cat-side{ background:var(--surface); border:1px solid var(--line); box-shadow:none; }
+.filt-block h4,.cat-side h4{ font-family:var(--font-mono); font-size:10.5px; letter-spacing:.15em; text-transform:uppercase; color:var(--ink-3); }
+.brand-bar-label{ font-family:var(--font-mono); font-size:10.5px; letter-spacing:.15em; text-transform:uppercase; }
+.brand-chip-plate{ border-radius:var(--r-3); }
+
+@media (max-width:900px){
+  .cat-card .cat-name{ min-height:0; }
+}
+@media (max-width:700px){
+  .cat-card .cat-body{ padding:11px 12px 12px; gap:6px; }
+  .cat-card .cat-count{ font-size:9.5px; padding:3px 7px; }
+  .cat-card .cat-arrow{ width:24px; height:24px; }
+  .why-card{ padding:22px 20px; }
+  .why-bullets li:nth-child(n+4){ display:none; }   /* garder les cartes courtes */
 }

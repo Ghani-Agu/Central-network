@@ -4,9 +4,10 @@ import { useApp } from '@/components/ctx';
 import { Icon } from '@/components/primitives';
 import { subscribeNewsletter } from '@/app/actions';
 import { CONTACT } from '@/lib/config';
+import CnMark from '@/components/CnMark';
 
 export default function Footer() {
-  const { t, lang, nav, wbp, settings, theme } = useApp();
+  const { t, lang, nav, wbp, settings } = useApp();
   const [sub, setSub] = useState(false);
   const [email, setEmail] = useState('');
   return (
@@ -14,7 +15,7 @@ export default function Footer() {
       <div className="ftr-top">
         <div className="ftr-brand">
           <button className="logo logo-ftr" onClick={() => nav('home')}>
-            <img className="logo-img" src={theme === 'light' ? '/logos/cn1.png' : '/logos/cn.png'} alt="Central Network" width={40} height={40} />
+            <CnMark size={40} className="logo-img" />
             <span className="logo-txt"><b>Central</b><i>Network</i></span>
           </button>
           <p className="ftr-slogan">{t('foot_tag')}</p>

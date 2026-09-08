@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '@/components/ctx';
 import { Icon, ProductImage } from '@/components/primitives';
 import { dict, langs } from '@/lib/i18n';
+import CnMark from '@/components/CnMark';
 
 function LangSwitch() {
   const { lang, setLang } = useApp();
@@ -104,7 +105,7 @@ export default function Header() {
       <header className={`hdr ${scrolled ? 'scrolled' : ''}`}>
         <div className="hdr-inner">
           <button className="logo" onClick={() => nav('home')}>
-            <img className="logo-img" src={theme === 'light' ? '/logos/cn1.png' : '/logos/cn.png'} alt="Central Network" width={40} height={40} />
+            <CnMark size={40} className="logo-img" />
             <span className="logo-txt"><b>Central</b><i>Network</i></span>
           </button>
           <nav className="hdr-nav">

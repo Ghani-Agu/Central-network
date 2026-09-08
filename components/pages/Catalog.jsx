@@ -174,6 +174,12 @@ export default function Catalog() {
                 : (activeCat.blurb[lang] || activeCat.blurb.fr)}
             </Reveal>
           )}
+          {/* Trois compteurs : la taille du catalogue d'un coup d'œil. */}
+          <Reveal className="cat-hero-stats" delay={140}>
+            <span className="cat-hero-stat"><b>{wbp.products.length}</b><span>{t('products_count')}</span></span>
+            <span className="cat-hero-stat"><b>{wbp.brands.length}</b><span>{t('nav_brands').toLowerCase()}</span></span>
+            <span className="cat-hero-stat"><b>{wbp.categories.length}</b><span>{t('categories').toLowerCase()}</span></span>
+          </Reveal>
         </div>
       </div>
       <div className="wrap cat-layout">

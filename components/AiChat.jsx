@@ -49,7 +49,7 @@ export default function AiChat({ config }) {
 
   const greeting = (config?.greeting && (config.greeting[lang] || config.greeting.fr)) || '';
   const suggestions = (config?.suggestions && (config.suggestions[lang] || config.suggestions.fr)) || [];
-  const accent = config?.accent || '#FF5A1F';
+  const accent = config?.accent || '#0E63E6';
 
   // Pastille d'appel au premier passage, une seule fois par visiteur.
   useEffect(() => {

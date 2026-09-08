@@ -161,34 +161,87 @@ function Hero() {
   );
 }
 
+/** Chaque tuile catégorie prend sa propre teinte, en boucle sur cette palette. */
+const CAT_TONES = ['tone-azure', 'tone-amber', 'tone-mint', 'tone-lilac', 'tone-coral', 'tone-sky'];
+
+/**
+ * Visuel d'une tuile catégorie.
+ *   1. l'image définie dans /admin/categories, si elle existe — elle remplit
+ *      le cadre ;
+ *   2. sinon une composition de 1 à 3 vraies photos du rayon, détourées sur le
+ *      fond teinté : un produit principal plus grand, deux en appui. Central
+ *      Network est distributeur agréé — du matériel Dahua ou Ajax réellement en
+ *      stock porte le bon logo et prouve la disponibilité, ce qu'aucune image
+ *      générée ne sait faire. Trois est un maximum : la tuile fait ~200 px de
+ *      large, au-delà on ne distingue plus rien ;
+ *   3. sinon l'icône du rayon.
+ * L'ordre de préférence suit ce que l'admin a déjà trié (vitrine, best-sellers,
+ * mis en avant) : ce sont les produits les mieux photographiés.
+ */
+function catVisual(cat, wbp) {
+  if (cat.image_url) return { kind: 'img', src: cat.image_url };
+  const inCat = wbp.products.filter((p) => p.cat === cat.id && p.image_url);
+  if (!inCat.length) return { kind: 'icon' };
+  const score = (p) => (wbp.pickRank(p.id) !== Infinity ? 0 : p.badge === 'bestseller' ? 1 : p.featured ? 2 : 3);
+  const ranked = [...inCat].sort((a, b) => score(a) - score(b));
+  // Deux références au visuel identique donneraient une tuile qui bégaie.
+  const seen = new Set();
+  const shots = [];
+  for (const p of ranked) {
+    if (seen.has(p.image_url)) continue;
+    seen.add(p.image_url);
+    shots.push(p.image_url);
+    if (shots.length === 3) break;
+  }
+  return { kind: 'prod', shots };
+}
+
 function CategoriesGrid() {
   const { t, nav, lang, wbp } = useApp();
+  // Treize catégories en grille prenaient trois écrans de haut. En rail
+  // horizontal, comme les produits, la section tient sur une rangée et on
+  // parcourt le reste à la molette, au doigt ou avec les flèches.
+  const trackRef = useRef(null);
+  const scroll = (dir) => { const el = trackRef.current; if (!el) return; el.scrollBy({ left: dir * (el.clientWidth * 0.8), behavior: 'smooth' }); };
   return (
     <section className="sec sec-cats">
       <div className="wrap">
         <SectionHead kicker={t('sec_cat_kicker')} kickerIcon="layers" title={t('sec_cat_title')} sub={t('sec_cat_sub')} action={t('view_all')} onAction={() => nav('catalog')} />
-        <div className="cat-grid">
+        <div className="carousel cat-carousel">
+          <button className="car-nav car-prev" onClick={() => scroll(-1)} aria-label="prev"><Icon name="chevleft" size={20} /></button>
+          <div className="car-track cat-track" ref={trackRef}>
           {wbp.categories.map((c, i) => {
             const count = wbp.products.filter((p) => p.cat === c.id).length;
+            const vis = catVisual(c, wbp);
             return (
-              <Reveal key={c.id} delay={(i % 4) * 60}>
-                <button className={`cat-card ${c.image_url ? 'has-img' : ''}`} onClick={() => nav('catalog', { cat: c.id })}>
-                  {/* Image uploadée dans /admin/categories ; sinon l'icône seule. */}
-                  {c.image_url && (
-                    <span className="cat-photo" aria-hidden="true">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={c.image_url} alt="" loading="lazy" />
+              <div className="car-cell" key={c.id}>
+                <button
+                  className={`cat-card ${vis.kind === 'img' ? 'has-img' : ''} ${vis.kind === 'prod' ? 'has-prod' : ''} ${CAT_TONES[i % CAT_TONES.length]}`}
+                  onClick={() => nav('catalog', { cat: c.id })}
+                >
+                  <span className={`cat-photo shots-${vis.shots ? vis.shots.length : 0}`} aria-hidden="true">
+                    {vis.kind === 'icon' && <span className="cat-ico"><Icon name={c.icon} size={26} /></span>}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {vis.kind === 'img' && <img src={vis.src} alt="" loading="lazy" />}
+                    {vis.kind === 'prod' && vis.shots.map((src, k) => (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img className={`cat-shot s${k}`} key={src} src={src} alt="" loading="lazy" />
+                    ))}
+                  </span>
+                  <span className="cat-body">
+                    <span className="cat-name">{c[lang]}</span>
+                    <span className="cat-blurb">{c.blurb[lang] || c.blurb.fr}</span>
+                    <span className="cat-foot">
+                      <span className="cat-count">{count} {t('products_count')}</span>
+                      <span className="cat-arrow"><Icon name="arrow" size={15} /></span>
                     </span>
-                  )}
-                  <span className="cat-ico"><Icon name={c.icon} size={26} /></span>
-                  <span className="cat-name">{c[lang]}</span>
-                  <span className="cat-blurb">{c.blurb[lang] || c.blurb.fr}</span>
-                  <span className="cat-foot"><span className="cat-count">{count}</span><Icon name="arrow" size={16} /></span>
-                  <span className="cat-shine" />
+                  </span>
                 </button>
-              </Reveal>
+              </div>
             );
           })}
+          </div>
+          <button className="car-nav car-next" onClick={() => scroll(1)} aria-label="next"><Icon name="chevright" size={20} /></button>
         </div>
       </div>
     </section>
@@ -244,20 +297,46 @@ function NewArrivals() {
   );
 }
 
+/* ---------------------------------------------------------------------------
+   « Pourquoi Central Network » — quatre cartes-métier.
+   Chacune porte sa propre teinte (--wc), une pastille d'icône, son numéro, la
+   liste de ce qu'elle couvre et un lien vers le contact. Le liseré coloré et
+   le halo n'apparaissent qu'au survol, pour que la grille reste calme au repos.
+   --------------------------------------------------------------------------- */
+const WHY_TONES = ['var(--accent)', 'var(--green)', 'var(--amber)', 'var(--violet)'];
+
 function WhyWBP() {
-  const { t } = useApp();
-  const feats = [['badge', t('why1_t'), t('why1_d')], ['box', t('why2_t'), t('why2_d')], ['headset', t('why3_t'), t('why3_d')], ['truck', t('why4_t'), t('why4_d')]];
+  const { t, nav } = useApp();
+  const feats = [
+    ['badge', t('why1_t'), t('why1_d'), t('why1_b')],
+    ['box', t('why2_t'), t('why2_d'), t('why2_b')],
+    ['headset', t('why3_t'), t('why3_d'), t('why3_b')],
+    ['truck', t('why4_t'), t('why4_d'), t('why4_b')],
+  ];
   return (
     <section className="sec sec-why">
       <div className="wrap">
-        <SectionHead kicker={t('sec_why_kicker')} kickerIcon="shield" title={t('sec_why_title')} />
+        <SectionHead
+          kicker={t('sec_why_kicker')} kickerIcon="shield" title={t('sec_why_title')}
+          action={t('hero_cta2')} onAction={() => nav('contact')}
+        />
         <div className="why-grid">
-          {feats.map(([ic, ti, de], i) => (
+          {feats.map(([ic, ti, de, bullets], i) => (
             <Reveal key={i} delay={i * 80}>
-              <div className="why-card">
-                <span className="why-ico"><Icon name={ic} size={24} /></span>
-                <h3>{ti}</h3><p>{de}</p><span className="why-num">0{i + 1}</span>
-              </div>
+              <button className="why-card" style={{ '--wc': WHY_TONES[i] }} onClick={() => nav('contact')}>
+                <span className="why-head">
+                  <span className="why-ico"><Icon name={ic} size={23} /></span>
+                  <span className="why-num">0{i + 1}</span>
+                </span>
+                <h3>{ti}</h3>
+                <p>{de}</p>
+                {Array.isArray(bullets) && bullets.length > 0 && (
+                  <ul className="why-bullets">
+                    {bullets.slice(0, 4).map((b, bi) => <li key={bi}>{b}</li>)}
+                  </ul>
+                )}
+                <span className="why-more">{t('why_more')} <Icon name="arrow" size={14} /></span>
+              </button>
             </Reveal>
           ))}
         </div>
