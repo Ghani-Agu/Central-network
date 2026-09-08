@@ -7,17 +7,22 @@ import { signOutAction } from '@/app/admin/actions';
 
 const GROUPS = [
   { items: [['/admin', 'Tableau de bord', 'grid'], ['/admin/analytics', 'Analytics', 'chart']] },
-  { label: 'Catalogue', items: [['/admin/products', 'Produits', 'box'], ['/admin/brands', 'Marques', 'badge'], ['/admin/categories', 'Catégories', 'layers']] },
+  { label: 'Catalogue', items: [['/admin/products', 'Produits', 'box'], ['/admin/brands', 'Marques', 'badge'], ['/admin/categories', 'Catégories', 'layers'], ['/admin/showcase', 'Vitrine', 'bolt'], ['/admin/arrivals', 'Nouveautés', 'spark']] },
   { label: 'Activité', items: [['/admin/quotes', 'Demandes de devis', 'cart', 'quotes'], ['/admin/messages', 'Messages', 'mail', 'messages'], ['/admin/reviews', 'Avis', 'star', 'reviews']] },
   { label: 'E-mailing', items: [['/admin/subscribers', 'Abonnés', 'user'], ['/admin/campaigns', 'Campagnes', 'mail']] },
-  { label: 'Site', items: [['/admin/settings', 'Paramètres', 'cog']] },
+  { label: 'Site', items: [['/admin/ai', 'Assistant IA', 'headset'], ['/admin/settings', 'Paramètres', 'cog']] },
 ];
 
 export default function AdminNav({ counts = {}, email }) {
   const pathname = usePathname();
   return (
     <aside className="adm-side">
-      <div className="adm-brand"><span className="m">W</span><span>Central Network<small>Administration</small></span></div>
+      <div className="adm-brand">
+        {/* Barre latérale sombre → variante claire du logo (/logos/cn.png). */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <span className="m"><img src="/logos/cn.png" alt="Central Network" width={40} height={40} /></span>
+        <span>Central Network<small>Administration</small></span>
+      </div>
       {GROUPS.map((g, gi) => (
         <React.Fragment key={gi}>
           {g.label && <div className="adm-navlabel">{g.label}</div>}

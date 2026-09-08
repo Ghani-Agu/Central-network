@@ -1,4 +1,4 @@
-// WBP + Central Network — applies the shared-database (multi-site) migration.
+// Central Network + Central Network — applies the shared-database (multi-site) migration.
 // Run from either project root:  node scripts/apply-multisite.mjs
 // Safe to re-run. On a fresh/empty database it also creates the tables and
 // imports the full catalogue first.
@@ -61,7 +61,7 @@ async function run() {
     console.log('\n✅ Shared database ready for BOTH websites.');
     console.log(`   brands: ${await one('select count(*)::int n from brands')}   categories: ${await one('select count(*)::int n from categories')}`);
     console.log(`   products (shared): ${await one('select count(*)::int n from products')}  — visible on the sites: ${await one('select count(*)::int n from products where active')}`);
-    for (const [id, label] of [['wbp', 'World Business Plus'], ['cn', 'Central Network   ']]) {
+    for (const [id, label] of [['wbp', 'World Business Plus'], ['cn', 'Central Network    ']]) {
       const w = (tbl) => `select count(*)::int n from ${tbl} where site='${id}'`;
       console.log(`   ${label} — quotes: ${await one(w('quote_requests'))} · messages: ${await one(w('contact_messages'))} · reviews: ${await one(w('reviews'))} · subscribers: ${await one(w('newsletter_subscribers'))} · clients: ${await one(w('clients'))} · settings: ${await one(w('settings'))}`);
     }

@@ -1,4 +1,4 @@
--- World Business Plus — full catalog import (with images). Safe to re-run.
+-- Central Network — full catalog import (with images). Safe to re-run.
 
 alter table products add column if not exists price numeric;
 alter table products add column if not exists images jsonb not null default '[]'::jsonb;

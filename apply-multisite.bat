@@ -1,8 +1,8 @@
 @echo off
-title WBP + Central Network - base de donnees partagee
+title World Business Plus + Central Network - base de donnees partagee
 cd /d "%~dp0"
 echo ================================================================
-echo   Migration multi-sites : WBP + Central Network
+echo   Migration multi-sites : World Business Plus + Central Network
 echo   Une seule base de donnees, catalogue partage entre les 2 sites
 echo ================================================================
 echo.
@@ -40,7 +40,7 @@ if exist "%OTHER%\public\products" (
   robocopy "%OTHER%\public\products" "public\products" /E /XO /XC /XN /NFL /NDL /NJH /NJS >nul
   echo Photos synchronisees.
 ) else (
-  echo [i] Dossier WBP introuvable a %OTHER% - photos non synchronisees.
+  echo [i] Dossier World Business Plus introuvable a %OTHER% - photos non synchronisees.
 )
 
 echo.

@@ -1,11 +1,11 @@
 -- ============================================================================
--- World Business Plus — ONE-PASTE database setup for Supabase
+-- Central Network — ONE-PASTE database setup for Supabase
 -- Then run products_import.sql for the full catalogue (with images).
 -- Safe to re-run (idempotent).
 -- ============================================================================
 
 -- ============================================================================
--- World Business Plus — Supabase schema
+-- Central Network — Supabase schema
 -- Run this in: Supabase Dashboard → SQL Editor (once), then run seed.sql.
 -- ============================================================================
 create extension if not exists pgcrypto;
@@ -161,11 +161,11 @@ create policy "public read settings" on settings for select using (true);
 
 -- ----------------------------- SEED DATA ----------------------------------
 
--- World Business Plus — seed data (generated from catalog)
+-- Central Network — seed data (generated from catalog)
 -- Safe to re-run: uses upsert (on conflict).
 
 insert into brands (id,name,short,color,description,sort) values
-  ('dahua','Dahua Technology','Dahua','#E3000F','{"fr":"Leader mondial de la vidéosurveillance et des solutions de sécurité intelligentes. WBP opère en tant que Dahua Algérie.","en":"Global leader in video surveillance and smart security solutions. WBP operates as Dahua Algeria.","ar":"شركة رائدة عالمياً في المراقبة بالفيديو وحلول الأمن الذكية. تعمل WBP كوكيل Dahua الجزائر."}'::jsonb,0),
+  ('dahua','Dahua Technology','Dahua','#E3000F','{"fr":"Leader mondial de la vidéosurveillance et des solutions de sécurité intelligentes. Central Network opère en tant que Dahua Algérie.","en":"Global leader in video surveillance and smart security solutions. Central Network operates as Dahua Algeria.","ar":"شركة رائدة عالمياً في المراقبة بالفيديو وحلول الأمن الذكية. تعمل Central Network كوكيل Dahua الجزائر."}'::jsonb,0),
   ('ajax','Ajax Systems','Ajax','#1B1B1B','{"fr":"Systèmes d''alarme sans fil primés, design et fiabilité au service de la protection.","en":"Award-winning wireless alarm systems — design and reliability for total protection.","ar":"أنظمة إنذار لاسلكية حائزة على جوائز — تصميم وموثوقية لحماية كاملة."}'::jsonb,1),
   ('maxhub','MAXHUB','MAXHUB','#222222','{"fr":"Écrans interactifs et solutions d''affichage et de conférence pour l''entreprise moderne.","en":"Interactive displays and conferencing solutions for the modern enterprise.","ar":"شاشات تفاعلية وحلول العرض والمؤتمرات للمؤسسات الحديثة."}'::jsonb,2),
   ('ubiquiti','Ubiquiti','Ubiquiti','#0559C9','{"fr":"Réseaux WiFi professionnels UniFi : performance, portée et gestion centralisée.","en":"UniFi professional WiFi networks: performance, range and centralized management.","ar":"شبكات WiFi احترافية UniFi: أداء ومدى وإدارة مركزية."}'::jsonb,3),
@@ -240,7 +240,7 @@ on conflict do nothing;
 -- ---------- Site settings (defaults) ----------
 insert into settings (key, value) values
   ('whatsapp', '"213559533698"'::jsonb),
-  ('contact', '{"email":"commercial@wbp-dz.com","phones":["0559 533 698","0560 061 082"],"fax":"Tél/Fax : 023 70 80 21","address":{"fr":"Cité DNC G8, Bt D, N°07, Garidi 1, Kouba, 16006 Alger, Algérie","en":"Cité DNC G8, Bt D, N°07, Garidi 1, Kouba, 16006 Algiers, Algeria","ar":"حي DNC G8، عمارة D، رقم 07، قاريدي 1، القبة، 16006 الجزائر العاصمة"}}'::jsonb),
+  ('contact', '{"email":"contact@central-network.dz","phones":["+213 (0)21 00 00 00","+213 (0)5 00 00 00 00"],"fax":"Tél/Fax : 021 00 00 00","address":{"fr":"Cité DNC G8, Bt D, N°07, Garidi 1, Kouba, 16006 Alger, Algérie","en":"Cité DNC G8, Bt D, N°07, Garidi 1, Kouba, 16006 Algiers, Algeria","ar":"حي DNC G8، عمارة D، رقم 07، قاريدي 1، القبة، 16006 الجزائر العاصمة"}}'::jsonb),
   ('hero', '{"fr":{"title":"","sub":""},"en":{"title":"","sub":""},"ar":{"title":"","sub":""}}'::jsonb)
 on conflict (key) do nothing;
 

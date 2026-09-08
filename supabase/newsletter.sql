@@ -1,5 +1,5 @@
 -- ============================================================================
--- World Business Plus — Email marketing & newsletter
+-- Central Network — Email marketing & newsletter
 -- Extends newsletter_subscribers and adds campaigns + per-recipient sends.
 -- Idempotent: safe to run multiple times. Apply via Supabase SQL editor
 -- (or psql "$DATABASE_URL" -f supabase/newsletter.sql).

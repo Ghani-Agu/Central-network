@@ -7,7 +7,7 @@
  * saves to /public/products/<id>-N.webp, and sets the product's `images` array
  * (+ image_url = first) in Supabase.
  *
- * Run from the project root (wbp/) with your real .env.local present:
+ * Run from the project root with your real .env.local present:
  *
  *   node scripts/fetch-product-images.mjs --export-missing
  *        -> missing-product-images.csv (worklist: id, code, name, brand, search link)

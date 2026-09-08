@@ -1,15 +1,15 @@
 /* ============================================================================
-   World Business Plus — Admin (WBP brand theme: warm cream + orange)
+   Central Network — Admin (thème de marque : gris froid + bleu signal)
    ============================================================================ */
 .adm, .adm-login{
-  --bg:#f6f3ec; --panel:#ffffff; --ink:#1b1410; --ink-2:#6f6359; --ink-3:#a89c8d;
-  --line:#ece5d9; --line-2:#f4efe6;
-  --accent:#FF5A1F; --accent-d:#e8480f; --accent-soft:#fff1e9; --accent-glow:rgba(255,90,31,.30);
-  --orange:#FF5A1F; --amber:#F59E0B; --gold:#C98A14; --teal:#0E9488;
-  --green:#1F9D55; --rose:#E0533D; --blue:#3B82F6; --slate:#7C7167;
-  --side-1:#2a201a; --side-2:#191210;
-  --shadow:0 1px 2px rgba(40,28,18,.05), 0 10px 26px -14px rgba(40,28,18,.22);
-  --shadow-lg:0 30px 70px -30px rgba(60,38,20,.5);
+  --bg:#F1F4F8; --panel:#ffffff; --ink:#0C1421; --ink-2:#516073; --ink-3:#7C8B9D;
+  --line:#E1E7EF; --line-2:#EEF2F7;
+  --accent:#0E63E6; --accent-d:#0A4FBD; --accent-soft:#E8F1FE; --accent-glow:rgba(14,99,230,.30);
+  --orange:#F2760A; --cyan:#34C3F5; --amber:#F59E0B; --gold:#C98A14; --teal:#0E9488;
+  --green:#15916B; --rose:#E5484D; --blue:#3B82F6; --slate:#6B7A8D;
+  --side-1:#0F1B2E; --side-2:#0A1220;
+  --shadow:0 1px 2px rgba(12,20,33,.05), 0 10px 26px -14px rgba(12,20,33,.22);
+  --shadow-lg:0 30px 70px -30px rgba(10,20,38,.5);
   color:var(--ink);
   font-family:var(--font-body),ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   -webkit-font-smoothing:antialiased;
@@ -17,26 +17,28 @@
 
 /* layout */
 .adm{min-height:100vh;display:grid;grid-template-columns:262px 1fr;background:
-  radial-gradient(900px 420px at 100% -8%, #ffe9dd66, transparent), var(--bg)}
+  radial-gradient(900px 420px at 100% -8%, #dbe8fc66, transparent), var(--bg)}
 .adm-side{position:sticky;top:0;height:100vh;background:linear-gradient(180deg,var(--side-1),var(--side-2));
-  color:#f3ece2;padding:22px 16px;display:flex;flex-direction:column;gap:3px;overflow:auto}
+  color:#EAF1F8;padding:22px 16px;display:flex;flex-direction:column;gap:3px;overflow:auto}
 .adm-brand{display:flex;align-items:center;gap:12px;padding:6px 8px 22px;font-family:var(--font-display);font-weight:700;font-size:16px;letter-spacing:-.01em}
-.adm-brand .m{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#FF7A45,var(--accent));
-  display:grid;place-items:center;font-size:20px;color:#fff;box-shadow:0 10px 22px -8px var(--accent-glow)}
+/* Porte-logo : le logo apporte déjà le bleu, on retire donc la pastille
+   dégradée qui servait de repli quand il n'y avait qu'un « W ». */
+.adm-brand .m{flex:0 0 auto;width:40px;height:40px;display:grid;place-items:center}
+.adm-brand .m img{width:100%;height:100%;object-fit:contain;display:block}
 .adm-brand small{display:block;font-weight:500;font-size:11px;opacity:.6;letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
 .adm-navlabel{font-size:10px;text-transform:uppercase;letter-spacing:.14em;opacity:.45;margin:16px 12px 5px;font-weight:700}
-.adm-navlink{display:flex;align-items:center;gap:12px;padding:10px 13px;border-radius:12px;color:rgba(243,236,226,.78);
+.adm-navlink{display:flex;align-items:center;gap:12px;padding:10px 13px;border-radius:12px;color:rgba(234,241,248,.78);
   text-decoration:none;font-weight:600;font-size:13.5px;transition:background .15s,color .15s}
 .adm-navlink svg{opacity:.85;transition:opacity .15s}
 .adm-navlink:hover{background:rgba(255,255,255,.07);color:#fff}
 .adm-navlink:hover svg{opacity:1}
-.adm-navlink.on{background:linear-gradient(135deg,#FF7A45,var(--accent));color:#fff;box-shadow:0 12px 24px -12px var(--accent-glow)}
+.adm-navlink.on{background:linear-gradient(135deg,#3D8BFF,var(--accent));color:#fff;box-shadow:0 12px 24px -12px var(--accent-glow)}
 .adm-navlink.on svg{opacity:1}
 .adm-navlink .badge-n{margin-inline-start:auto;background:var(--accent);color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:1px 8px;line-height:1.7}
 .adm-navlink.on .badge-n{background:rgba(255,255,255,.25)}
 .adm-side-foot{margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);font-size:12px}
 .adm-side-foot .who{opacity:.62;margin-bottom:10px;word-break:break-all}
-.adm-side-foot .adm-btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#f3ece2}
+.adm-side-foot .adm-btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#EAF1F8}
 .adm-side-foot .adm-btn:hover{background:rgba(255,255,255,.16)}
 
 .adm-main{padding:32px 36px;max-width:1300px}
@@ -77,7 +79,7 @@
 .bar-row{display:grid;grid-template-columns:140px 1fr 46px;align-items:center;gap:11px;font-size:13px}
 .bar-row .lbl{color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar-track{height:12px;border-radius:999px;background:var(--line);overflow:hidden}
-.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent),#FF8A56)}
+.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent),#34C3F5)}
 .bar-row .val{text-align:end;font-weight:800;font-variant-numeric:tabular-nums}
 .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;justify-content:center}
 .legend span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2)}
@@ -106,11 +108,14 @@ select.adm-tag{border:none;cursor:pointer;-webkit-appearance:none;appearance:non
 .adm-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;color:var(--ink);
   border-radius:11px;padding:9px 15px;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none;transition:.15s}
 .adm-btn:hover{border-color:#e0d8c9;background:#fbf8f2}
-.adm-btn.primary{background:linear-gradient(135deg,#FF7A45,var(--accent));border-color:transparent;color:#fff;box-shadow:0 12px 24px -12px var(--accent-glow)}
+.adm-btn.primary{background:linear-gradient(135deg,#3D8BFF,var(--accent));border-color:transparent;color:#fff;box-shadow:0 12px 24px -12px var(--accent-glow)}
 .adm-btn.primary:hover{filter:brightness(1.04)}
 .adm-btn.danger{color:#c0392b;border-color:#f1c9c0}
 .adm-btn.danger:hover{background:#fdeae6}
 .adm-btn.sm{padding:6px 11px;font-size:12px;border-radius:9px}
+.adm-star{min-width:32px;justify-content:center;font-size:14px;line-height:1;color:var(--ink-2)}
+.adm-star.on{color:#a86a0b;border-color:#ecd9ae;background:#fdf0d8}
+.adm-star.on:hover{background:#fbe7c2}
 .adm-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
 
 /* forms */
@@ -169,15 +174,218 @@ select.adm-tag{border:none;cursor:pointer;-webkit-appearance:none;appearance:non
 .adm-muted{color:var(--ink-3);font-size:12px}
 .quick{display:flex;gap:10px;flex-wrap:wrap}
 
-/* login */
-.adm-login{min-height:100vh;display:grid;place-items:center;
-  background:radial-gradient(1100px 560px at 18% -10%,#ffd9c4aa,transparent),radial-gradient(900px 500px at 100% 0,#ffe9b388,transparent),var(--bg)}
-.adm-login-card{width:404px;max-width:92vw;background:#fff;border-radius:24px;padding:36px 32px;box-shadow:var(--shadow-lg)}
-.adm-login-card .logo-chip{width:56px;height:56px;border-radius:17px;background:linear-gradient(135deg,#FF7A45,var(--accent));
-  display:grid;place-items:center;color:#fff;font-family:var(--font-display);font-weight:700;font-size:28px;margin-bottom:18px;box-shadow:0 16px 30px -12px var(--accent-glow)}
-.adm-login-card h1{font-family:var(--font-display);font-size:22px;font-weight:700;margin:0 0 4px;letter-spacing:-.02em}
-.adm-login-card p{color:var(--ink-2);margin:0 0 22px;font-size:14px}
 .adm-err{background:#fdeae6;color:#c0392b;border:1px solid #f1c9c0;border-radius:12px;padding:10px 13px;font-size:13px;margin-bottom:14px}
+
+/* ============================================================================
+   LOGIN — écran d'authentification (refonte)
+   Deux colonnes : panneau de marque + carte formulaire. Sous 900px, le panneau
+   disparaît et la carte prend toute la largeur.
+   ========================================================================== */
+.adm-login.lg,.adm-login.lg *,.adm-login.lg *::before,.adm-login.lg *::after{box-sizing:border-box}
+.adm-login{min-height:100dvh;display:grid;place-items:center;
+  background:radial-gradient(1100px 560px at 18% -10%,#cfe0fbaa,transparent),radial-gradient(900px 500px at 100% 0,#dcf2fd88,transparent),var(--bg)}
+.adm-login.lg{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);place-items:stretch;gap:0}
+
+/* ---- panneau de marque ---- */
+.lg-aside{position:relative;overflow:hidden;display:flex;align-items:center;
+  background:linear-gradient(160deg,#13273F 0%,#0C1729 58%,#080F1B 100%);color:#EAF1F8}
+/* Halo orange : dérive lente et « respiration ». Une seule couche animée en
+   transform/opacity — composité par le GPU, aucun repaint. */
+.lg-aside-glow{position:absolute;inset:-30% -10% auto -20%;height:80%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(61,139,255,.42),transparent 72%);filter:blur(6px);
+  will-change:transform,opacity;animation:lgGlow 22s cubic-bezier(.45,0,.55,1) infinite alternate}
+@keyframes lgGlow{
+  0%  {transform:translate3d(0,0,0)     scale(1);    opacity:.82}
+  50% {transform:translate3d(7%,5%,0)   scale(1.14); opacity:1}
+  100%{transform:translate3d(-5%,9%,0)  scale(1.05); opacity:.78}
+}
+/* ---- fond animé : balayage radar ------------------------------------------
+   Toutes les couches sont décoratives et non interactives. Le faisceau tourne
+   en `rotate` seul, les ondes en `scale`/`opacity` : rien qui déclenche un
+   recalcul de mise en page. Le quadrillage (.lg-aside::after) repasse par-
+   dessus et donne l'impression d'un écran de contrôle. */
+.lg-radar{position:absolute;top:50%;left:32%;transform:translate(-50%,-50%);
+  width:min(150%,860px);aspect-ratio:1;pointer-events:none;z-index:0;opacity:.5;
+  -webkit-mask-image:radial-gradient(closest-side,#000 42%,rgba(0,0,0,.35) 72%,transparent 100%);
+          mask-image:radial-gradient(closest-side,#000 42%,rgba(0,0,0,.35) 72%,transparent 100%)}
+
+/* le faisceau */
+.lg-radar::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,
+    rgba(61,139,255,.34) 0deg,
+    rgba(61,139,255,.12) 16deg,
+    rgba(61,139,255,0)   48deg,
+    rgba(61,139,255,0)   360deg);
+  animation:lgSweep 9s linear infinite;will-change:transform}
+@keyframes lgSweep{to{transform:rotate(360deg)}}
+
+/* cercles de portée + axes, fixes */
+.lg-radar-rings{position:absolute;inset:0;border-radius:50%;
+  background:
+    repeating-radial-gradient(circle at 50% 50%,transparent 0 68px,rgba(255,255,255,.06) 68px 69px),
+    linear-gradient(rgba(255,255,255,.045),rgba(255,255,255,.045)) 50% 0/1px 100% no-repeat,
+    linear-gradient(rgba(255,255,255,.045),rgba(255,255,255,.045)) 0 50%/100% 1px no-repeat}
+
+/* ondes qui s'éloignent, décalées dans le temps */
+.lg-radar-ping{position:absolute;inset:0;border-radius:50%;
+  border:1px solid rgba(61,139,255,.4);animation:lgPing 9s cubic-bezier(.2,.6,.3,1) infinite;will-change:transform,opacity}
+.lg-radar-ping.p2{animation-delay:4.5s}
+@keyframes lgPing{
+  0%  {transform:scale(.10);opacity:0}
+  10% {opacity:.5}
+  75% {opacity:0}
+  100%{transform:scale(1);opacity:0}
+}
+
+/* Échos : deux points qui s'allument au passage du faisceau. Placés au-dessus
+   du logo et sous la mention légale — jamais à hauteur des puces de la liste,
+   où ils se confondraient avec elles. Le décalage de chaque écho correspond à
+   son angle (delay = 9s × angle / 360°), il s'allume donc pile au passage. */
+.lg-radar-blip{position:absolute;width:6px;height:6px;border-radius:50%;
+  background:rgba(52,195,245,.95);box-shadow:0 0 11px 3px rgba(61,139,255,.5);
+  opacity:0;animation:lgBlip 9s linear infinite}
+.lg-radar-blip.b1{left:62%;top:15%;animation-delay:.47s}   /* ~19°  */
+.lg-radar-blip.b2{left:41%;top:82%;animation-delay:4.89s}  /* ~196° */
+@keyframes lgBlip{
+  0%       {opacity:0;  transform:scale(.5)}
+  2%       {opacity:.8; transform:scale(1)}
+  20%      {opacity:0;  transform:scale(.85)}
+  100%     {opacity:0;  transform:scale(.5)}
+}
+
+.lg-aside::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+  background-size:46px 46px;mask-image:radial-gradient(70% 60% at 30% 40%,#000,transparent)}
+/* Bloc centré dans le panneau (et non collé au bord droit), rythme vertical
+   resserré : logo → titre → arguments → mention se lisent comme un seul bloc. */
+.lg-aside-inner{position:relative;z-index:1;padding:clamp(32px,4.5vw,56px);max-width:540px;margin-inline:auto;width:100%}
+.lg-aside-brand{display:flex;align-items:center;gap:14px;margin-bottom:clamp(24px,4vh,40px)}
+.lg-aside-brand b{display:block;font-family:var(--font-display);font-size:16px;font-weight:700;letter-spacing:-.01em}
+.lg-aside-brand small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.55;margin-top:3px}
+.lg-aside-title{font-family:var(--font-display);font-size:clamp(26px,2.7vw,38px);line-height:1.14;letter-spacing:-.03em;
+  font-weight:700;margin:0 0 26px;max-width:15ch}
+.lg-perks{list-style:none;margin:0 0 clamp(24px,4vh,38px);padding:0;display:flex;flex-direction:column;gap:15px}
+.lg-perks li{display:flex;gap:13px;align-items:flex-start}
+.lg-perk-dot{flex:0 0 auto;width:9px;height:9px;margin-top:6px;border-radius:50%;
+  background:linear-gradient(135deg,#3D8BFF,var(--accent));box-shadow:0 0 0 4px rgba(14,99,230,.16)}
+.lg-perks b{display:block;font-size:14px;font-weight:700}
+.lg-perks i{display:block;font-style:normal;font-size:13px;line-height:1.55;opacity:.6;margin-top:2px}
+.lg-aside-foot{font-size:12px;opacity:.45;margin:0}
+
+/* ---- apparition en cascade du panneau de marque ----------------------------
+   Chaque bloc monte et se révèle l'un après l'autre au chargement. Les deux
+   images clés finales conservent l'opacité de repos de l'élément (la mention
+   du bas reste à .45), sinon `animation-fill-mode:both` l'écraserait. */
+@keyframes lgRise     {from{opacity:0;  transform:translateY(18px)}to{opacity:1;  transform:none}}
+@keyframes lgRiseFoot {from{opacity:0;  transform:translateY(18px)}to{opacity:.45;transform:none}}
+.lg-aside-brand,
+.lg-aside-title,
+.lg-perks li,
+.lg-aside-foot{animation:lgRise .72s cubic-bezier(.22,1,.36,1) both}
+.lg-aside-brand   {animation-delay:.06s}
+.lg-aside-title   {animation-delay:.16s}
+.lg-perks li:nth-child(1){animation-delay:.30s}
+.lg-perks li:nth-child(2){animation-delay:.39s}
+.lg-perks li:nth-child(3){animation-delay:.48s}
+.lg-perks li:nth-child(4){animation-delay:.57s}
+.lg-aside-foot    {animation-name:lgRiseFoot;animation-delay:.68s}
+/* La pastille orange s'allume juste après son texte. */
+.lg-perk-dot{animation:lgDot .5s ease-out both;animation-delay:inherit}
+@keyframes lgDot{from{transform:scale(.2);box-shadow:0 0 0 0 rgba(14,99,230,0)}
+                 to  {transform:scale(1); box-shadow:0 0 0 4px rgba(14,99,230,.16)}}
+
+/* ---- colonne formulaire ---- */
+.lg-main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:clamp(24px,5vw,56px) 20px}
+.lg-card{width:100%;max-width:412px;background:#fff;border:1px solid var(--line-2);border-radius:22px;
+  padding:clamp(26px,3.4vw,34px);box-shadow:var(--shadow-lg);animation:lgIn .45s cubic-bezier(.22,1,.36,1) both}
+@keyframes lgIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* Accessibilité : aucun mouvement si le système le demande. On neutralise
+   l'animation ET on restitue l'état de repos (opacités d'origine). */
+@media(prefers-reduced-motion:reduce){
+  .lg-card,.lg-aside-glow,.lg-aside-brand,.lg-aside-title,.lg-perks li,.lg-perk-dot{animation:none}
+  .lg-aside-brand,.lg-aside-title,.lg-perks li{opacity:1;transform:none}
+  .lg-aside-foot{animation:none;opacity:.45;transform:none}
+  /* Le radar reste, mais figé : cercles et faisceau immobiles, pas d'échos. */
+  .lg-radar::before,.lg-radar-ping,.lg-radar-blip{animation:none}
+  .lg-radar-ping{transform:scale(.62);opacity:.22}
+  .lg-radar-ping.p2{transform:scale(.9);opacity:.12}
+  .lg-radar-blip{opacity:.5}
+}
+
+/* Porte-logo (carte de connexion + panneau de marque). */
+.lg-mark{flex:0 0 auto;width:46px;height:46px;display:grid;place-items:center}
+.lg-mark img{width:100%;height:100%;object-fit:contain;display:block}
+.lg-mark-lg{width:52px;height:52px}
+.lg-card-head{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.lg-card-head h1{font-family:var(--font-display);font-size:21px;font-weight:700;margin:0;letter-spacing:-.025em}
+.lg-card-head p{color:var(--ink-2);margin:3px 0 0;font-size:13px;line-height:1.45}
+
+.lg-alerts:empty{display:none}
+.lg-alert{display:flex;gap:9px;align-items:flex-start;border-radius:12px;padding:10px 12px;font-size:13px;
+  line-height:1.45;margin-bottom:16px;animation:lgIn .25s ease both}
+.lg-alert svg{flex:0 0 auto;margin-top:1px}
+.lg-alert.err{background:#fdeae6;color:#b8371f;border:1px solid #f4cdc3}
+.lg-alert.ok{background:#e7f6ec;color:#137a43;border:1px solid #c3e6cf}
+
+.lg-fields{display:flex;flex-direction:column;gap:16px}
+.lg-field{display:flex;flex-direction:column;gap:7px}
+.lg-label-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.lg-field label{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.lg-link{background:none;border:0;padding:0;font:inherit;font-size:11.5px;font-weight:700;color:var(--accent);
+  cursor:pointer;text-transform:none;letter-spacing:0}
+.lg-link:hover{text-decoration:underline}
+
+.lg-input{position:relative;display:flex;align-items:center}
+.lg-input .lg-lead{position:absolute;inset-inline-start:13px;color:var(--ink-3);pointer-events:none;transition:color .15s}
+.lg-input input{font:inherit;font-size:14.5px;width:100%;box-sizing:border-box;height:46px;
+  padding-inline:40px 14px;border:1px solid var(--line);border-radius:13px;background:#fdfbf7;color:var(--ink);
+  transition:border-color .15s,box-shadow .15s,background .15s}
+.lg-input input::placeholder{color:var(--ink-3);opacity:.75}
+.lg-input:has(.lg-eye) input{padding-inline-end:46px}
+.lg-input input:hover{border-color:#e0d8c9}
+.lg-input input:focus{outline:none;background:#fff;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.lg-input input:focus ~ .lg-lead,.lg-input:focus-within .lg-lead{color:var(--accent)}
+.lg-input input:-webkit-autofill{-webkit-text-fill-color:var(--ink);box-shadow:0 0 0 40px #fdfbf7 inset}
+.lg-field.bad .lg-input input{border-color:#e0533d;background:#fef7f5}
+.lg-field.bad .lg-input input:focus{box-shadow:0 0 0 3px rgba(224,83,61,.16)}
+.lg-eye{position:absolute;inset-inline-end:6px;width:34px;height:34px;display:grid;place-items:center;
+  border:0;background:none;border-radius:9px;color:var(--ink-3);cursor:pointer;transition:color .15s,background .15s}
+.lg-eye:hover{color:var(--ink);background:var(--line-2)}
+.lg-eye:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.lg-hint{font-size:11.5px;font-weight:600}
+.lg-hint.err{color:#c0392b}
+.lg-hint.warn{color:#a8730c}
+
+.lg-submit{margin-top:22px;width:100%;height:48px;display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  font:inherit;font-size:14.5px;font-weight:700;color:#fff;border:0;border-radius:13px;cursor:pointer;
+  background:linear-gradient(135deg,#3D8BFF,var(--accent));box-shadow:0 14px 28px -14px var(--accent-glow);
+  transition:filter .15s,transform .12s,box-shadow .15s}
+.lg-submit:hover:not(:disabled){filter:brightness(1.05);box-shadow:0 18px 32px -14px var(--accent-glow)}
+.lg-submit:active:not(:disabled){transform:translateY(1px)}
+.lg-submit:disabled{opacity:.62;cursor:progress}
+.lg-submit:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.lg-spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;
+  animation:lgSpin .7s linear infinite}
+@keyframes lgSpin{to{transform:rotate(360deg)}}
+
+.lg-back{margin-top:14px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:none;border:0;font:inherit;font-size:13px;font-weight:700;color:var(--ink-2);cursor:pointer}
+.lg-back:hover{color:var(--accent)}
+.lg-foot{display:flex;align-items:center;justify-content:center;gap:7px;margin:22px 0 0;padding-top:16px;
+  border-top:1px solid var(--line-2);font-size:12px;color:var(--ink-3)}
+.lg-home{font-size:13px;font-weight:600;color:var(--ink-2);text-decoration:none}
+.lg-home:hover{color:var(--accent)}
+
+.lg-skel{height:46px;border-radius:13px;background:linear-gradient(90deg,var(--line-2),var(--line),var(--line-2));
+  background-size:200% 100%;animation:lgShine 1.2s linear infinite;margin-top:16px}
+.lg-skel.btn{height:48px;margin-top:24px}
+@keyframes lgShine{to{background-position:-200% 0}}
+
+@media(max-width:900px){
+  .adm-login.lg{grid-template-columns:1fr}
+  .lg-aside{display:none}
+  .lg-main{min-height:100dvh}
+}
 
 @media(max-width:960px){
   .adm{grid-template-columns:1fr}

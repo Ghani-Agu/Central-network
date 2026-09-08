@@ -6,7 +6,7 @@ import { subscribeNewsletter } from '@/app/actions';
 import { CONTACT } from '@/lib/config';
 
 export default function Footer() {
-  const { t, lang, nav, wbp, settings } = useApp();
+  const { t, lang, nav, wbp, settings, theme } = useApp();
   const [sub, setSub] = useState(false);
   const [email, setEmail] = useState('');
   return (
@@ -14,18 +14,12 @@ export default function Footer() {
       <div className="ftr-top">
         <div className="ftr-brand">
           <button className="logo logo-ftr" onClick={() => nav('home')}>
-            <span className="logo-mark" aria-hidden="true">
-              <svg viewBox="0 0 40 40" width="26" height="26" fill="none">
-                <g stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity="0.9"><path d="M20 20 11 12M20 20 29 12M20 20 20 30" /></g>
-                <g fill="#fff"><circle cx="20" cy="20" r="3.4" /><circle cx="11" cy="12" r="2.3" /><circle cx="29" cy="12" r="2.3" /><circle cx="20" cy="30" r="2.3" /></g>
-              </svg>
-              <span className="logo-dot" />
-            </span>
+            <img className="logo-img" src={theme === 'light' ? '/logos/cn1.png' : '/logos/cn.png'} alt="Central Network" width={40} height={40} />
             <span className="logo-txt"><b>Central</b><i>Network</i></span>
           </button>
           <p className="ftr-slogan">{t('foot_tag')}</p>
           <div className="ftr-contact">
-            <a href={`https://wa.me/${wbp.WHATSAPP}`} target="_blank" rel="noopener noreferrer" className="ftr-wa"><Icon name="whatsapp" size={16} /> {CONTACT.phones[0]}</a>
+            <a href={`https://wa.me/${wbp.WHATSAPP}`} target="_blank" rel="noopener noreferrer" className="ftr-wa"><Icon name="whatsapp" size={16} /> {settings?.contact?.phones?.[0] || CONTACT.phones[0]}</a>
             <span><Icon name="mail" size={15} /> {settings?.contact?.email || CONTACT.emailDisplay}</span>
             <span><Icon name="pin" size={15} /> {CONTACT.city}</span>
           </div>

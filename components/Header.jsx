@@ -104,13 +104,7 @@ export default function Header() {
       <header className={`hdr ${scrolled ? 'scrolled' : ''}`}>
         <div className="hdr-inner">
           <button className="logo" onClick={() => nav('home')}>
-            <span className="logo-mark" aria-hidden="true">
-              <svg viewBox="0 0 40 40" width="26" height="26" fill="none">
-                <g stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity="0.9"><path d="M20 20 11 12M20 20 29 12M20 20 20 30" /></g>
-                <g fill="#fff"><circle cx="20" cy="20" r="3.4" /><circle cx="11" cy="12" r="2.3" /><circle cx="29" cy="12" r="2.3" /><circle cx="20" cy="30" r="2.3" /></g>
-              </svg>
-              <span className="logo-dot" />
-            </span>
+            <img className="logo-img" src={theme === 'light' ? '/logos/cn1.png' : '/logos/cn.png'} alt="Central Network" width={40} height={40} />
             <span className="logo-txt"><b>Central</b><i>Network</i></span>
           </button>
           <nav className="hdr-nav">

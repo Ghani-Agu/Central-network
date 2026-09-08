@@ -1,5 +1,5 @@
 -- ============================================================================
--- WBP + Central Network — ONE shared database for BOTH websites
+-- World Business Plus + Central Network — ONE shared database for BOTH websites
 -- ----------------------------------------------------------------------------
 -- After this migration:
 --   • brands / categories / products stay SHARED: add or edit a product in
@@ -19,7 +19,7 @@
 --       the /admin panel of either site.
 -- ============================================================================
 
--- 1) Per-site column (existing data belongs to World Business Plus)
+-- 1) Per-site column (existing data belongs to Central Network)
 alter table quote_requests         add column if not exists site text not null default 'wbp';
 alter table contact_messages       add column if not exists site text not null default 'wbp';
 alter table reviews                add column if not exists site text not null default 'wbp';

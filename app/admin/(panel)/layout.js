@@ -1,5 +1,7 @@
 import { redirect } from 'next/navigation';
 import '../admin.css';
+// Chargée APRÈS admin.css : sélecteur d'images, cartes d'édition, vitrine, IA.
+import '../../../styles/admin-2026.css';
 import { hasSupabase, createAdminClient } from '@/lib/supabase/server';
 import { getSessionUser } from '@/lib/auth';
 import { isAdminEmail } from '@/lib/admin';

@@ -39,7 +39,7 @@ echo ----------------------------------------------------------------
 echo  Demarrage du serveur...
 echo  Ouvrez votre navigateur sur :  http://localhost:3001
 echo  Espace admin :                 http://localhost:3001/admin
-echo  (WBP utilise le port 3000 - les deux sites peuvent tourner ensemble)
+echo  (World Business Plus utilise le port 3000 - les deux sites peuvent tourner ensemble)
 echo.
 echo  Laissez cette fenetre OUVERTE pendant que vous testez.
 echo  Pour arreter : fermez cette fenetre ou appuyez sur Ctrl+C.
