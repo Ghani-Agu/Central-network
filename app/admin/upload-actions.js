@@ -7,7 +7,7 @@ import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/auth';
 import { putImage, dropImage } from '@/lib/storage';
 
-const FOLDERS = ['products', 'brands', 'categories', 'popup', 'misc'];
+const FOLDERS = ['products', 'brands', 'categories', 'popup', 'hero', 'misc'];
 
 /**
  * Upload d'une image. Renvoie { ok, url } ou { ok:false, error }.
@@ -27,6 +27,7 @@ export async function uploadImage(formData) {
     revalidatePath('/admin/products');
     revalidatePath('/admin/brands');
     revalidatePath('/admin/categories');
+    revalidatePath('/admin/hero');
     revalidatePath('/', 'layout');
   }
   return res;

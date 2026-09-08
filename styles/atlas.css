@@ -1,0 +1,363 @@
+/* ============================================================================
+   CENTRAL NETWORK — « ATLAS » UI LAYER
+   ----------------------------------------------------------------------------
+   Reprend le langage visuel éditorial de Blida Computer : fond ivoire froid,
+   grandes respirations, cartes sans châssis (l'image porte la carte), libellés
+   en monospace, titres larges et serrés — mais garde le bleu « signal » de
+   Central Network comme couleur de marque.
+
+   Chargée EN DERNIER dans globals.css : retirez l'import et le site retrouve
+   exactement son apparence précédente. Aucune structure HTML n'est modifiée,
+   uniquement l'habillage.
+   ============================================================================ */
+
+/* ── 1. Jetons ────────────────────────────────────────────────────────────── */
+:root{
+  /* Surfaces : ivoire froid comme le papier de Blida, blanc pur pour les cartes */
+  --bg:#F3F6FA; --surface:#fff; --surface-2:#EDF1F7; --surface-3:#E2E8F1;
+  --paper-2:#EDF1F7;
+
+  /* Encre : navy profond plutôt que gris-bleu */
+  --ink:#101A2C; --ink-2:#495A73; --ink-3:#7C8B9F;
+  --line:rgba(16,26,44,.10); --line-2:rgba(16,26,44,.055);
+
+  /* Bleu Central Network conservé, teintes recalées sur le nouveau fond */
+  --accent:#0E63E6;
+  --tint-blue:#E9F1FE; --tint-blue-2:#F3F7FE;
+
+  /* Typographie : Manrope prend la place du display, Hanken garde le corps,
+     JetBrains Mono signe les libellés techniques (kickers, prix, méta). */
+  --font-display:'Manrope'; --font-body:'Hanken Grotesk'; --font-mono:'JetBrains Mono';
+
+  /* Rayons plus généreux — l'image ronde est la signature Blida */
+  --radius:16px; --radius-sm:10px; --radius-lg:24px;
+  --r-1:8px; --r-2:12px; --r-3:16px; --r-4:24px;
+
+  /* Ombres douces et basses, jamais dures */
+  --sh-1:0 1px 2px rgba(16,26,44,.04), 0 2px 8px rgba(16,26,44,.035);
+  --sh-2:0 4px 14px rgba(16,26,44,.055), 0 22px 44px -20px rgba(16,26,44,.13);
+  --sh-3:0 1px 2px rgba(16,26,44,.03), 0 26px 56px -24px rgba(16,26,44,.20);
+
+  --maxw:1320px;
+}
+[data-theme="dark"]{
+  --bg:#0B111C; --surface:#131C2B; --surface-2:#1A2536; --surface-3:#233045;
+  --ink:#EDF2F8; --ink-2:#A3B1C4; --ink-3:#77869B;
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.055);
+  --paper-2:#1A2536; --tint-blue:#16243B; --tint-blue-2:#131C2B;
+}
+
+body{ background:var(--bg); font-size:16px; line-height:1.55; }
+
+/* ── 2. Typographie éditoriale ────────────────────────────────────────────── */
+h1,h2,h3,h4{ font-family:var(--font-display),var(--font-body),sans-serif; }
+
+/* Kicker : libellé mono avec une pastille en tête, façon Blida. */
+.kicker{
+  display:inline-flex; align-items:center; gap:9px;
+  font-family:var(--font-mono); font-size:11px; font-weight:500;
+  letter-spacing:.17em; text-transform:uppercase; color:var(--ink-3);
+  background:none; border:0; padding:0;
+}
+.kicker::before{ content:""; width:6px; height:6px; border-radius:999px; background:var(--accent); flex:0 0 auto; }
+.kicker svg{ display:none; }              /* la pastille remplace l'icône */
+[dir="rtl"] .kicker{ letter-spacing:.05em; }
+
+/* Titres de section : grands, serrés, alignés sur la ligne de base du bouton. */
+.sec{ padding:clamp(58px,8.5vw,120px) 0; }
+.sec-head{ align-items:flex-end; margin-bottom:clamp(30px,4vw,58px); }
+.sec-head-l{ display:flex; flex-direction:column; gap:14px; }
+.sec-title{ font-size:clamp(28px,4.2vw,52px); font-weight:800; letter-spacing:-.035em; line-height:1.04; }
+.sec-sub{ font-size:clamp(15px,1.4vw,17.5px); color:var(--ink-2); line-height:1.5; max-width:52ch; margin-top:0; }
+[dir="rtl"] .sec-title{ letter-spacing:0; line-height:1.25; }
+
+/* ── 3. Boutons ───────────────────────────────────────────────────────────── */
+.btn{ border-radius:999px; font-weight:600; letter-spacing:-.005em; }
+.btn-sm{ padding:9px 15px; font-size:12.5px; }
+.btn-md{ padding:12px 20px; font-size:14px; }
+.btn-lg{ padding:15px 26px; font-size:15px; }
+.btn-primary{ background:var(--accent); color:#fff; box-shadow:0 12px 26px -14px rgba(14,99,230,.75); }
+.btn-primary:hover{ background:#0A52C4; box-shadow:0 18px 34px -14px rgba(14,99,230,.62); transform:translateY(-2px); }
+
+/* « Voir tout » : contour fin qui se remplit de bleu au survol (Blida). */
+.sec-head .btn-ghost{
+  position:relative; isolation:isolate; overflow:hidden;
+  border:1.5px solid color-mix(in oklab,var(--accent) 34%,var(--line));
+  background:var(--surface); color:var(--ink);
+  border-radius:999px; padding:11px 20px; font-size:13.5px;
+  transition:color .3s var(--ease),border-color .3s var(--ease),transform .24s var(--ease),box-shadow .24s var(--ease);
+}
+.sec-head .btn-ghost::before{
+  content:""; position:absolute; inset:0; border-radius:inherit; z-index:-1;
+  background:linear-gradient(180deg,var(--accent),#0A52C4);
+  transform:translateX(-101%); transition:transform .46s var(--ease);
+}
+[dir="rtl"] .sec-head .btn-ghost::before{ transform:translateX(101%); }
+.sec-head .btn-ghost:hover{ color:#fff; border-color:var(--accent); transform:translateY(-2px); box-shadow:0 14px 30px -18px rgba(14,99,230,.85); }
+.sec-head .btn-ghost:hover::before{ transform:translateX(0); }
+
+/* ── 4. En-tête & bandeau ─────────────────────────────────────────────────── */
+.hdr{
+  background:color-mix(in oklab,var(--bg) 84%,transparent);
+  backdrop-filter:saturate(150%) blur(16px); -webkit-backdrop-filter:saturate(150%) blur(16px);
+  border-bottom:1px solid transparent;
+}
+.hdr.scrolled{ background:color-mix(in oklab,var(--bg) 94%,transparent); border-bottom-color:var(--line); box-shadow:0 10px 30px -22px rgba(16,26,44,.4); }
+.hdr-inner{ height:76px; transition:height .28s var(--ease); }
+.hdr.scrolled .hdr-inner{ height:62px; }
+.nav-link{ border-radius:999px; font-size:14px; }
+.icon-btn{ border-radius:999px; }
+.search-field{ border-radius:999px; border:1px solid var(--line); background:var(--surface); }
+.search-field:focus-within{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(14,99,230,.14); }
+.annbar{ font-family:var(--font-mono); font-size:11.5px; letter-spacing:.06em; }
+
+/* ── 5. Fiches produit : sans châssis, l'image porte la carte ─────────────── */
+.prod-grid{ gap:clamp(22px,2.2vw,34px) clamp(16px,1.8vw,26px); }
+.pcard{
+  background:none; border:0; border-radius:0; overflow:visible; box-shadow:none;
+  display:flex; flex-direction:column; gap:15px;
+  transition:transform .42s var(--ease);
+}
+.pcard::after{ display:none; }                    /* anneau bleu hérité de Sentinel */
+.pcard:hover{ transform:translateY(-5px); box-shadow:none; }
+.pcard-media{
+  position:relative; aspect-ratio:1/1; border-radius:var(--radius-lg); overflow:hidden;
+  background:var(--paper-2); transition:box-shadow .42s var(--ease);
+}
+.pcard:hover .pcard-media{ box-shadow:var(--sh-3); }
+.pcard-media .prod-img{ position:absolute; inset:0; height:100%; border-radius:0; transition:transform .72s var(--ease); }
+/* La photo produit posait son propre fond blanc : ici c'est la tuile qui donne
+   le fond (gris papier), l'image flotte dessus avec sa marge. */
+.pcard-media .prod-img-photo{ background:transparent; padding:10% 11%; }
+.pcard-media img{ width:100%; height:100%; object-fit:contain; }
+.pcard:hover .pcard-media .prod-img{ transform:scale(1.045); }
+.pcard-quick{
+  width:auto; height:auto; inset-inline:14px; bottom:14px; inset-inline-end:auto;
+  border-radius:999px; padding:10px 14px; background:var(--surface); color:var(--ink);
+  border:1px solid var(--line); box-shadow:var(--sh-1);
+  display:inline-flex; align-items:center; justify-content:center;
+  opacity:0; transform:translateY(8px); transition:opacity .3s var(--ease),transform .3s var(--ease),background .2s,color .2s;
+}
+.pcard:hover .pcard-quick,.pcard:focus-within .pcard-quick{ opacity:1; transform:none; }
+.pcard-quick:hover{ background:var(--ink); color:#fff; border-color:var(--ink); }
+.pcard-body{ padding:0 2px; gap:5px; }
+.pcard-cat{ font-family:var(--font-mono); font-size:10.5px; font-weight:500; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3); }
+.pcard-title{ font-family:var(--font-display); font-size:17px; font-weight:700; letter-spacing:-.02em; line-height:1.22; color:var(--ink); }
+.pcard-rev{ font-family:var(--font-mono); font-size:11px; letter-spacing:.02em; }
+.pcard-foot{ border-top:0; padding-top:6px; margin-top:6px; }
+.pcard-price{ font-family:var(--font-mono); font-size:13px; font-weight:600; letter-spacing:-.01em; }
+.pcard-go{ font-size:12.5px; }
+.pbadge{ font-family:var(--font-mono); font-size:9.5px; letter-spacing:.13em; text-transform:uppercase; border-radius:999px; padding:5px 9px; }
+
+/* ── 6. Catégories : tuiles blanches, photo en tête ───────────────────────── */
+.cat-grid{ gap:clamp(14px,1.8vw,22px); }
+.cat-card{
+  padding:0; gap:0; overflow:hidden; background:var(--surface);
+  border:1px solid var(--line); border-radius:var(--radius-lg); box-shadow:none;
+  transition:transform .38s var(--ease),box-shadow .38s var(--ease),border-color .3s;
+}
+.cat-card:hover{ transform:translateY(-5px); box-shadow:var(--sh-2); border-color:var(--line-2); }
+/* La photo passait en filigrane derrière le texte (ui-2026.css). Ici elle
+   redevient une vraie image en tête de tuile — d'où le retour à z-index/inset
+   normaux, l'opacité pleine et la suppression du voile ::before. */
+.cat-card.has-img{ isolation:auto; }
+.cat-card.has-img::before{ display:none; }
+.cat-card::after{ display:none; }                  /* liseré + anneau hérités */
+.cat-card.has-img .cat-photo{ position:relative; inset:auto; z-index:0; display:block; aspect-ratio:16/10; background:var(--paper-2); overflow:hidden; }
+.cat-card.has-img .cat-photo img,
+[data-theme="dark"] .cat-card.has-img .cat-photo img{ width:100%; height:100%; object-fit:cover; opacity:1; transition:transform .7s var(--ease); }
+.cat-card.has-img:hover .cat-photo img{ opacity:1; transform:scale(1.05); }
+.cat-card .cat-ico{
+  position:absolute; top:14px; inset-inline-start:14px; z-index:2;
+  width:40px; height:40px; border-radius:12px;
+  background:color-mix(in oklab,var(--surface) 88%,transparent);
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  color:var(--accent); box-shadow:var(--sh-1);
+}
+.cat-card:hover .cat-ico{ transform:none; background:var(--accent); color:#fff; }
+.cat-card .cat-ico svg{ width:20px; height:20px; }
+.cat-card:not(.has-img) .cat-ico{ position:relative; top:auto; inset-inline-start:auto; margin:20px 20px 0; width:46px; height:46px; }
+.cat-name{ font-family:var(--font-display); font-size:16.5px; font-weight:700; letter-spacing:-.02em; margin:16px 18px 0; }
+.cat-blurb{ font-size:13px; color:var(--ink-2); margin:5px 18px 0; }
+.cat-foot{ margin:12px 18px 16px; }
+.cat-count{ font-family:var(--font-mono); font-size:11px; font-weight:500; letter-spacing:.06em; background:var(--surface-2); color:var(--ink-2); padding:4px 10px; }
+.cat-shine{ display:none; }
+
+/* ── 7. Marques : plaques calmes, logo centré ─────────────────────────────── */
+.brand-grid{ gap:clamp(12px,1.5vw,18px); }
+.brand-card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:none; padding:22px 18px; transition:transform .34s var(--ease),box-shadow .34s,border-color .3s;
+}
+.brand-card:hover{ transform:translateY(-4px); box-shadow:var(--sh-2); border-color:var(--line-2); }
+.brand-card::after{ display:none; }                /* liseré coloré hérité */
+.brand-card-name{ font-family:var(--font-display); font-size:13.5px; font-weight:700; letter-spacing:-.01em; }
+.brand-card-mark{ font-family:var(--font-mono); font-weight:600; letter-spacing:.02em; border-radius:12px; }
+
+/* ── 8. « Pourquoi nous » : lignes fines, chiffre en filigrane ────────────── */
+.why-grid{ gap:clamp(16px,1.8vw,24px); }
+.why-card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-lg);
+  box-shadow:none; padding:30px 26px 28px;
+  transition:transform .34s var(--ease),box-shadow .34s,border-color .3s;
+}
+.why-card:hover{ transform:translateY(-4px); box-shadow:var(--sh-2); }
+.why-ico,.why-card:hover .why-ico{ width:46px; height:46px; border-radius:14px; background:var(--tint-blue); color:var(--accent); box-shadow:none; }
+.why-card h3{ font-family:var(--font-display); font-size:17.5px; font-weight:700; letter-spacing:-.02em; margin-top:16px; }
+.why-card p{ font-size:14px; color:var(--ink-2); line-height:1.55; }
+.why-num{ font-family:var(--font-mono); font-weight:500; letter-spacing:.02em; opacity:.10; }
+
+/* ── 9. Carrousels ────────────────────────────────────────────────────────── */
+.car-track{ grid-auto-columns:clamp(240px,24vw,310px); gap:clamp(18px,2vw,30px); padding-bottom:10px; }
+.car-nav{
+  width:44px; height:44px; border-radius:999px; background:var(--surface);
+  border:1px solid var(--line); box-shadow:var(--sh-2); color:var(--ink);
+}
+.car-nav:hover{ background:var(--ink); color:#fff; border-color:var(--ink); transform:none; }
+
+/* ── 10. Bandeau clients & appel à l'action ───────────────────────────────── */
+.sec-clients{ padding-top:clamp(40px,5vw,64px); padding-bottom:clamp(40px,5vw,64px); }
+.client-logo img{ filter:grayscale(1); opacity:.42; transition:opacity .3s,filter .3s; }
+.client-logo:hover img{ filter:none; opacity:1; }
+.ctaband{ border-radius:var(--radius-lg); overflow:hidden; }
+.ctaband-in h2{ font-family:var(--font-display); font-size:clamp(25px,3.4vw,42px); font-weight:800; letter-spacing:-.035em; line-height:1.06; }
+
+/* ── 11. Pied de page ─────────────────────────────────────────────────────── */
+.ftr{ background:var(--surface); border-top:1px solid var(--line); }
+.ftr-col h4{ font-family:var(--font-mono); font-size:10.5px; letter-spacing:.15em; }
+.ftr-form input{ border-radius:999px; }
+
+/* ── 12. Catalogue & fiche produit ────────────────────────────────────────── */
+.cat-hero-title{ font-family:var(--font-display); font-size:clamp(30px,4.6vw,56px); font-weight:800; letter-spacing:-.035em; line-height:1.04; }
+.cat-side,.filt-block{ border-radius:var(--radius); }
+.cat-search input,.cat-sort select{ border-radius:999px; }
+.pp-title{ font-family:var(--font-display); font-weight:800; letter-spacing:-.03em; }
+.pp-stage{ border-radius:var(--radius-lg); background:var(--paper-2); }
+.pp-thumbs button{ border-radius:var(--r-2); }
+.pp-price-card{ border-radius:var(--radius-lg); }
+.pp-hl-k,.pp-tag,.pp-stock{ font-family:var(--font-mono); font-size:11px; letter-spacing:.06em; }
+.crumbs{ font-family:var(--font-mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; }
+
+/* ── 13. HÉROS — DIAPORAMA ────────────────────────────────────────────────── */
+.hero{
+  position:relative; min-height:clamp(540px,80vh,820px);
+  display:flex; align-items:center; overflow:hidden; isolation:isolate;
+  background:#0B1220; outline:none;
+}
+.hero-bg{ position:absolute; inset:0; z-index:-1; background:#0B1220; }
+
+/* Une diapositive = une image plein cadre + son voile. Le fondu enchaîné est
+   fait à l'opacité (pas de translation) : c'est ce qui reste fluide sur mobile,
+   et le léger zoom donne la respiration « Ken Burns ». */
+.hslide{ position:absolute; inset:0; opacity:0; transition:opacity .9s var(--ease); pointer-events:none; }
+.hslide.on{ opacity:1; }
+.hslide img{ width:100%; height:100%; object-fit:cover; transform:scale(1.06); transition:transform 9s linear; }
+.hslide.on img{ transform:scale(1); }
+.hslide-tint{ position:absolute; inset:0; background:rgba(8,14,26,var(--tint,.55)); }
+
+/* Dégradé de lisibilité, orienté selon l'alignement du texte. */
+.hero-overlay{
+  position:absolute; inset:0;
+  background:linear-gradient(100deg,rgba(8,14,26,.86) 0%,rgba(8,14,26,.62) 42%,rgba(8,14,26,.20) 72%,rgba(8,14,26,.34) 100%);
+}
+.hero.align-center .hero-overlay{ background:linear-gradient(180deg,rgba(8,14,26,.52),rgba(8,14,26,.30) 45%,rgba(8,14,26,.72)); }
+.hero.align-right .hero-overlay{ background:linear-gradient(260deg,rgba(8,14,26,.86) 0%,rgba(8,14,26,.62) 42%,rgba(8,14,26,.20) 72%,rgba(8,14,26,.34) 100%); }
+[dir="rtl"] .hero.align-left .hero-overlay{ background:linear-gradient(260deg,rgba(8,14,26,.86) 0%,rgba(8,14,26,.62) 42%,rgba(8,14,26,.20) 72%,rgba(8,14,26,.34) 100%); }
+
+.hero-content{ max-width:660px; padding:clamp(64px,11vh,116px) 0 clamp(64px,10vh,104px); }
+.hero.align-center .hero-content{ max-width:780px; margin-inline:auto; text-align:center; }
+.hero.align-center .hero-cta,.hero.align-center .hero-stats{ justify-content:center; }
+.hero.align-right .hero-content{ margin-inline-start:auto; text-align:end; }
+.hero.align-right .hero-cta,.hero.align-right .hero-stats{ justify-content:flex-end; }
+
+.hero .kicker{ color:#fff; background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); padding:8px 15px; border-radius:999px; }
+.hero .kicker::before{ background:var(--cyan); }
+.hero .hero-title{
+  color:#fff; font-family:var(--font-display); font-weight:800;
+  font-size:clamp(33px,5.4vw,66px); letter-spacing:-.04em; line-height:1.03;
+  max-width:17ch; margin:22px 0 0;
+}
+.hero.align-center .hero-title,.hero.align-right .hero-title{ max-width:none; }
+[dir="rtl"] .hero .hero-title{ letter-spacing:0; line-height:1.25; }
+.hero .hero-sub{ color:rgba(255,255,255,.80); font-size:clamp(15px,1.7vw,19px); line-height:1.55; margin:20px 0 34px; max-width:52ch; }
+.hero.align-center .hero-sub{ margin-inline:auto; }
+.hero.align-right .hero-sub{ margin-inline-start:auto; }
+.hero-cta{ display:flex; gap:12px; flex-wrap:wrap; }
+.hero-stats{ margin-top:46px; }
+.hero .hstat-n{ font-family:var(--font-display); font-size:clamp(25px,3.2vw,36px); font-weight:800; color:#fff; letter-spacing:-.03em; line-height:1; }
+.hero .hstat-l{ font-family:var(--font-mono); font-size:10.5px; letter-spacing:.13em; text-transform:uppercase; color:rgba(255,255,255,.58); max-width:15ch; margin-top:6px; }
+
+/* Le texte se rejoue à chaque changement de diapositive (clé React = id). */
+.hero-fade{ animation:heroFade .78s var(--ease) both; }
+.hero-fade.d1{ animation-delay:.07s } .hero-fade.d2{ animation-delay:.14s } .hero-fade.d3{ animation-delay:.21s }
+@keyframes heroFade{ from{ opacity:0; transform:translateY(16px) } to{ opacity:1; transform:none } }
+
+/* Flèches — discrètes, sur les bords, cachées sur mobile (on glisse du doigt). */
+.hero-arw{
+  position:absolute; top:50%; transform:translateY(-50%); z-index:4;
+  width:50px; height:50px; border-radius:999px; display:grid; place-items:center;
+  background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.22); color:#fff;
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  opacity:0; transition:opacity .3s,background .2s,transform .2s;
+}
+.hero:hover .hero-arw,.hero-arw:focus-visible{ opacity:1; }
+.hero-arw:hover{ background:#fff; color:var(--ink); }
+.hero-arw-prev{ inset-inline-start:clamp(10px,2.5vw,26px); }
+.hero-arw-next{ inset-inline-end:clamp(10px,2.5vw,26px); }
+[dir="rtl"] .hero-arw svg{ transform:scaleX(-1); }
+
+/* Puces avec barre de progression qui suit la durée réelle du défilement. */
+.hero-dots{
+  position:absolute; bottom:26px; inset-inline-start:0; inset-inline-end:0; z-index:4;
+  display:flex; justify-content:center; gap:9px; padding:0 20px;
+}
+.hero-dot{
+  width:34px; height:4px; border-radius:999px; border:0; padding:0;
+  background:rgba(255,255,255,.28); overflow:hidden; cursor:pointer;
+  transition:width .3s var(--ease),background .3s;
+}
+.hero-dot:hover{ background:rgba(255,255,255,.5); }
+.hero-dot.on{ width:56px; background:rgba(255,255,255,.28); }
+.hero-dot span{ display:block; width:0; height:100%; background:#fff; }
+.hero-dot.on span{ animation:heroDot linear forwards; }
+@keyframes heroDot{ from{ width:0 } to{ width:100% } }
+
+/* La flèche de défilement n'a de sens que sur le héros de secours : avec des
+   diapositives, les puces occupent déjà le bas du cadre. */
+.hero.has-slides .hero-scroll{ display:none; }
+.hero:not(.has-slides) .hero-scroll{ border-color:rgba(255,255,255,.28); }
+
+@media (max-width:820px){
+  .hero{ min-height:clamp(480px,72vh,640px); }
+  .hero-arw{ display:none; }
+  .hero .hero-title{ max-width:none; }
+  .hero-stats{ margin-top:32px; }
+}
+@media (prefers-reduced-motion:reduce){
+  .hslide img{ transition:none; transform:none; }
+  .hero-fade{ animation:none; }
+  .hero-dot.on span{ animation:none; width:100%; }
+}
+
+/* ── 14. Divers : pop-up, chat, nav mobile ────────────────────────────────── */
+.nlpop{ border-radius:var(--radius-lg); }
+.nl-card{ border-radius:var(--radius-lg); }
+.chat-panel{ border-radius:var(--radius-lg); }
+.botnav{ background:color-mix(in oklab,var(--surface) 96%,transparent); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+.botnav-item{ font-family:var(--font-mono); font-size:9.5px; letter-spacing:.06em; text-transform:uppercase; }
+
+/* ── 15. Reprise mobile — les tuiles restent lisibles en 2 colonnes ───────── */
+@media (max-width:700px){
+  .prod-grid,.cat-grid,.brand-grid{ gap:14px; }
+  .pcard{ gap:11px; }
+  .pcard-title{ font-size:14.5px; }
+  .pcard-media{ border-radius:var(--radius); }
+  .cat-card{ border-radius:var(--radius); }
+  .cat-name{ font-size:14px; margin:12px 12px 0; }
+  .cat-foot{ margin:8px 12px 12px; }
+  .cat-card .cat-ico{ width:34px; height:34px; border-radius:10px; top:10px; inset-inline-start:10px; }
+  .cat-card .cat-ico svg{ width:17px; height:17px; }
+  .why-card{ padding:24px 20px; }
+  .car-track{ grid-auto-columns:56%; gap:14px; }
+}

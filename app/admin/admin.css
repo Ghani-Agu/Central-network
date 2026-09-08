@@ -395,3 +395,51 @@ select.adm-tag{border:none;cursor:pointer;-webkit-appearance:none;appearance:non
   .adm-grid2,.adm-grid3{grid-template-columns:1fr}
   .adm-main{padding:20px 16px}
 }
+
+/* ============================================================================
+   Diaporama d'accueil (/admin/hero)
+   ============================================================================ */
+.hs-bar{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.hs-bar-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hs-speed{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.hs-speed input{width:74px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px}
+.hs-langs{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px}
+.hs-lang{padding:6px 12px;border:0;background:none;border-radius:8px;font:inherit;font-size:12.5px;font-weight:600;
+  color:var(--ink-3);cursor:pointer;transition:background .16s,color .16s}
+.hs-lang.on{background:#fff;color:var(--accent);box-shadow:var(--sh-1)}
+
+.hs-list{display:flex;flex-direction:column;gap:12px}
+.hs-slide{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.hs-slide.open{border-color:var(--accent);box-shadow:0 14px 34px -20px var(--accent-glow)}
+.hs-slide.off{opacity:.62}
+.hs-row{display:flex;align-items:center;gap:14px;padding:12px 14px}
+.hs-num{width:26px;height:26px;flex:0 0 auto;display:grid;place-items:center;border-radius:8px;
+  background:var(--surface-2);font-size:12px;font-weight:800;color:var(--ink-3)}
+.hs-thumb{width:112px;height:58px;flex:0 0 auto;border-radius:10px;overflow:hidden;background:var(--surface-2);
+  display:grid;place-items:center;border:1px solid var(--line-2)}
+.hs-thumb img{width:100%;height:100%;object-fit:cover}
+.hs-thumb em{font-size:11px;color:var(--ink-3);font-style:normal}
+.hs-meta{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hs-meta b{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hs-meta small{font-size:12.5px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hs-row-tools{display:flex;gap:6px;flex-wrap:wrap;flex:0 0 auto}
+.hs-edit{border-top:1px solid var(--line-2);padding:16px 14px 18px;background:var(--surface-2)}
+.hs-edit-grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
+.hs-edit .adm-form{display:flex;flex-direction:column;gap:12px}
+/* Le sélecteur .adm-form input habille tous les champs d'un cadre : un curseur
+   de réglage n'en veut pas. */
+.hs-edit input[type=range]{width:100%;accent-color:var(--accent);border:0;padding:12px 0;background:none;box-shadow:none}
+.hs-edit input[type=range]:focus{box-shadow:none;border:0}
+.hs-add{width:100%;padding:16px;border:1.5px dashed var(--line);border-radius:14px;background:#fff;
+  font:inherit;font-size:13.5px;font-weight:700;color:var(--ink-2);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:border-color .18s,color .18s,background .18s}
+.hs-add:hover{border-color:var(--accent);color:var(--accent);background:var(--tint-blue-2)}
+.hs-add span{font-size:18px;line-height:1}
+.hs-save{position:sticky;bottom:0;margin-top:18px;padding:14px 0;background:linear-gradient(to top,var(--bg) 72%,transparent)}
+
+@media(max-width:860px){
+  .hs-edit-grid{grid-template-columns:1fr}
+  .hs-row{flex-wrap:wrap}
+  .hs-meta{flex:1 1 100%;order:3}
+  .hs-row-tools{flex:1 1 100%;order:4}
+}

@@ -1,5 +1,5 @@
 'use client';
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { useApp } from '@/components/ctx';
 import { Reveal, Kicker, Btn, Icon, SectionHead, useCountUp } from '@/components/primitives';
 import ProductCard from '@/components/ProductCard';
@@ -11,48 +11,151 @@ function HeroStat({ n, suf, label }) {
   return (<div className="hstat" ref={ref}><span className="hstat-n">{Math.round(v)}{suf}</span><span className="hstat-l">{label}</span></div>);
 }
 
+/* ---------------------------------------------------------------------------
+   Hero — diaporama piloté depuis /admin/hero.
+   Les diapositives viennent de settings.hero_slides ; sans aucune image, on
+   retombe sur le visuel animé de secours et le texte des Paramètres.
+   --------------------------------------------------------------------------- */
+
+/** Le texte de la diapo dans la langue courante, avec repli sur le français. */
+const pick = (o, lang) => (o && typeof o === 'object' ? (o[lang] || o.fr || '') : (o || ''));
+
 function Hero() {
   const { t, nav, wbp, lang, settings } = useApp();
   const heroOv = (settings?.hero && settings.hero[lang]) || {};
-  const videoRef = useRef(null);
-  const [videoOk, setVideoOk] = useState(false);
+  const slides = React.useMemo(
+    () => (Array.isArray(settings?.hero_slides) ? settings.hero_slides : []).filter((s) => s && s.image_url && s.on !== false),
+    [settings]
+  );
+  const speed = Math.max(2500, Number(settings?.hero_speed) || 6000);
+
+  const [i, setI] = useState(0);
+  const [hover, setHover] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [reduce, setReduce] = useState(false);
+  const touch = useRef(null);
+  const n = slides.length;
+  // Trois raisons distinctes de suspendre le défilement — les mélanger dans un
+  // seul booléen faisait redémarrer le carrousel quand la souris quittait le
+  // héros, même chez quelqu'un qui a demandé « moins d'animations ».
+  const paused = hover || hidden || reduce;
+
+  const go = useCallback((d) => setI((v) => (n ? (v + d + n) % n : 0)), [n]);
+
   useEffect(() => {
-    const v = videoRef.current; if (!v) return;
-    const onData = () => { if (v.videoWidth > 0) setVideoOk(true); };
-    v.addEventListener('loadeddata', onData);
-    if (v.readyState >= 2) setVideoOk(true);
-    const p = v.play(); if (p && p.catch) p.catch(() => {});
-    return () => v.removeEventListener('loadeddata', onData);
+    if (n < 2 || paused) return;
+    const id = setInterval(() => setI((v) => (v + 1) % n), speed);
+    return () => clearInterval(id);
+  }, [n, paused, speed]);
+
+  // L'onglet en arrière-plan ne doit pas accumuler les changements de diapo.
+  useEffect(() => {
+    const onVis = () => setHidden(document.hidden);
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
+
+  // Respecte « réduire les animations » : pas de rotation automatique.
+  useEffect(() => {
+    const m = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (!m) return;
+    const sync = () => setReduce(m.matches);
+    sync();
+    m.addEventListener?.('change', sync);
+    return () => m.removeEventListener?.('change', sync);
+  }, []);
+
+  const onKey = (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+  };
+
   const stats = [
     [wbp.brands.length + '', '+', t('stat_brands')],
     ['18', '+', t('stat_clients')],
     ['7', '', t('stat_years')],
     [wbp.products.length + '', '+', t('stat_products')],
   ];
+
+  const cur = n ? slides[Math.min(i, n - 1)] : null;
+  const title = (cur && pick(cur.title, lang)) || heroOv.title || t('hero_title');
+  const sub = (cur && pick(cur.sub, lang)) || heroOv.sub || t('hero_sub');
+  const ctaLabel = (cur && pick(cur.cta, lang)) || t('hero_cta1');
+  const align = cur?.align || 'left';
+
+  const onCta = () => {
+    if (!cur || !cur.link || cur.link === 'catalog') return nav('catalog');
+    if (cur.link === 'custom') {
+      const href = (cur.href || '').trim();
+      if (href) window.open(href, /^https?:/i.test(href) ? '_blank' : '_self', 'noopener,noreferrer');
+      return;
+    }
+    nav(cur.link);
+  };
+
   return (
-    <section className="hero hero-video-mode">
+    <section
+      className={`hero hero-slider ${n ? 'has-slides' : ''} align-${align}`}
+      onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
+      onKeyDown={onKey} tabIndex={-1}
+      aria-roledescription="carousel" aria-label={t('hero_kicker')}
+      onTouchStart={(e) => { touch.current = e.changedTouches[0].clientX; }}
+      onTouchEnd={(e) => {
+        if (touch.current == null) return;
+        const dx = e.changedTouches[0].clientX - touch.current;
+        touch.current = null;
+        if (Math.abs(dx) > 55) go(dx < 0 ? 1 : -1);
+      }}
+    >
       <div className="hero-bg">
-        <video ref={videoRef} className={`hero-video ${videoOk ? 'ready' : ''}`} src="/hero-video.mp4" autoPlay muted loop playsInline preload="auto" />
-        <div className="hero-fallback" aria-hidden="true">
-          <span className="hf-grid" /><span className="hf-blob hf-blob-1" /><span className="hf-blob hf-blob-2" /><span className="hf-scan" /><span className="hf-noise" />
-        </div>
+        {n ? slides.map((s, k) => (
+          <div key={s.id || k} className={`hslide ${k === i ? 'on' : ''}`} aria-hidden={k !== i}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={s.image_url} alt="" loading={k === 0 ? 'eager' : 'lazy'} fetchPriority={k === 0 ? 'high' : 'auto'} />
+            <span className="hslide-tint" style={{ '--tint': `${Math.max(0, Math.min(90, Number(s.tint) || 0)) / 100}` }} />
+          </div>
+        )) : (
+          <div className="hero-fallback" aria-hidden="true">
+            <span className="hf-grid" /><span className="hf-blob hf-blob-1" /><span className="hf-blob hf-blob-2" /><span className="hf-scan" /><span className="hf-noise" />
+          </div>
+        )}
         <div className="hero-overlay" />
       </div>
+
       <div className="hero-inner hero-inner-v">
         <div className="hero-content">
-          <Reveal as="div" delay={40}><Kicker icon="bolt">{t('hero_kicker')}</Kicker></Reveal>
-          <Reveal as="h1" className="hero-title" delay={120}>{heroOv.title || t('hero_title')}</Reveal>
-          <Reveal as="p" className="hero-sub" delay={200}>{heroOv.sub || t('hero_sub')}</Reveal>
-          <Reveal className="hero-cta" delay={280}>
-            <Btn variant="primary" size="lg" iconRight="arrow" onClick={() => nav('catalog')}>{t('hero_cta1')}</Btn>
-            <Btn variant="glass" size="lg" icon="mail" onClick={() => nav('contact')}>{t('hero_cta2')}</Btn>
-          </Reveal>
+          {/* La clé force le remontage du bloc texte à chaque diapo : c'est ce
+              qui rejoue le fondu. Les statistiques restent en dehors, sinon le
+              compteur repartirait de zéro toutes les six secondes. */}
+          <div className="hero-copy" key={cur?.id || 'default'}>
+            <div className="hero-fade"><Kicker icon="bolt">{t('hero_kicker')}</Kicker></div>
+            <h1 className="hero-title hero-fade d1">{title}</h1>
+            <p className="hero-sub hero-fade d2">{sub}</p>
+            <div className="hero-cta hero-fade d3">
+              <Btn variant="primary" size="lg" iconRight="arrow" onClick={onCta}>{ctaLabel}</Btn>
+              <Btn variant="glass" size="lg" icon="mail" onClick={() => nav('contact')}>{t('hero_cta2')}</Btn>
+            </div>
+          </div>
           <Reveal className="hero-stats" delay={360}>
-            {stats.map(([n, suf, label], i) => <HeroStat key={i} n={n} suf={suf} label={label} />)}
+            {stats.map(([num, suf, label], k) => <HeroStat key={k} n={num} suf={suf} label={label} />)}
           </Reveal>
         </div>
       </div>
+
+      {n > 1 && (
+        <>
+          <button className="hero-arw hero-arw-prev" onClick={() => go(-1)} aria-label="Précédent"><Icon name="chevleft" size={22} /></button>
+          <button className="hero-arw hero-arw-next" onClick={() => go(1)} aria-label="Suivant"><Icon name="chevright" size={22} /></button>
+          <div className="hero-dots" role="tablist">
+            {slides.map((s, k) => (
+              <button key={s.id || k} className={`hero-dot ${k === i ? 'on' : ''}`} onClick={() => setI(k)}
+                role="tab" aria-selected={k === i} aria-label={`${k + 1} / ${n}`}>
+                <span style={{ animationDuration: `${speed}ms`, animationPlayState: k === i && !paused ? 'running' : 'paused' }} />
+              </button>
+            ))}
+          </div>
+        </>
+      )}
       <div className="hero-scroll"><span /></div>
     </section>
   );

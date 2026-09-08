@@ -1,17 +1,16 @@
 'use client';
 import React, { useState } from 'react';
 import { useApp } from '@/components/ctx';
-import { Reveal, Badge, ProductImage, Stars, Icon, useTilt, fmtRating } from '@/components/primitives';
+import { Reveal, Badge, ProductImage, Stars, Icon, fmtRating } from '@/components/primitives';
 
 export default function ProductCard({ product, index = 0 }) {
   const { t, nav, addToCart, lang, wbp } = useApp();
-  const tilt = useTilt(5);
   const cat = wbp.categoryById(product.cat);
   const [added, setAdded] = useState(false);
+  // Pas d'effet de « tilt » : la fiche est plate, l'image seule réagit au survol.
   return (
     <Reveal className="pcard-wrap" delay={(index % 4) * 70}>
-      <article className="pcard" ref={tilt.ref} onMouseMove={tilt.onMouseMove} onMouseLeave={tilt.onMouseLeave}
-        onClick={() => nav('product', { id: product.id })}>
+      <article className="pcard" onClick={() => nav('product', { id: product.id })}>
         <div className="pcard-media">
           <Badge kind={product.badge} />
           <ProductImage product={product} />
