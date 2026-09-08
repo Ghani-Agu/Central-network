@@ -17,16 +17,17 @@ const slugify = (v) => String(v || '')
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
 
-const EMPTY = { id: '', name: '', short: '', color: '#FF5A1F', logo_url: '',
+const EMPTY = { id: '', name: '', short: '', color: '#0E63E6', logo_url: '',
   desc_fr: '', desc_en: '', desc_ar: '', sort: 999 };
 
-const PALETTE = ['#FF5A1F', '#E3000F', '#0559C9', '#0E9488', '#7C3AED', '#F59E0B', '#1F9D55', '#1B1B1B'];
+// Le bleu Central Network en tête : c'est aussi le défaut de updateBrand().
+const PALETTE = ['#0E63E6', '#E3000F', '#0559C9', '#0E9488', '#7C3AED', '#F59E0B', '#1F9D55', '#1B1B1B'];
 
 function BrandForm({ brand, isNew, onDone, count = 0 }) {
   const router = useRouter();
   const [f, setF] = useState(brand ? {
     id: brand.id || '', name: brand.name || '', short: brand.short || '',
-    color: brand.color || '#FF5A1F', logo_url: brand.logo_url || '',
+    color: brand.color || '#0E63E6', logo_url: brand.logo_url || '',
     desc_fr: brand.description?.fr || '', desc_en: brand.description?.en || '', desc_ar: brand.description?.ar || '',
     sort: brand.sort ?? 999,
   } : { ...EMPTY });

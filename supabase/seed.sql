@@ -75,11 +75,16 @@ insert into clients (name,sort) values
 on conflict do nothing;
 
 -- ---------- Site settings (defaults) ----------
-insert into settings (key, value) values
-  ('whatsapp', '"213559533698"'::jsonb),
-  ('contact', '{"email":"contact@central-network.dz","phones":["+213 (0)21 00 00 00","+213 (0)5 00 00 00 00"],"fax":"Tél/Fax : 021 00 00 00","address":{"fr":"Cité DNC G8, Bt D, N°07, Garidi 1, Kouba, 16006 Alger, Algérie","en":"Cité DNC G8, Bt D, N°07, Garidi 1, Kouba, 16006 Algiers, Algeria","ar":"حي DNC G8، عمارة D، رقم 07، قاريدي 1، القبة، 16006 الجزائر العاصمة"}}'::jsonb),
-  ('hero', '{"fr":{"title":"","sub":""},"en":{"title":"","sub":""},"ar":{"title":"","sub":""}}'::jsonb)
-on conflict (key) do nothing;
+-- NOTE : depuis fix-all.sql, la clé primaire de `settings` est (site, key) et
+-- non plus (key) seule — la base est partagée avec World Business Plus. Un
+-- « on conflict (key) » échouerait désormais avec « no unique or exclusion
+-- constraint matching the ON CONFLICT specification ». Ces réglages sont ceux
+-- de Central Network, d'où le site 'cn'.
+insert into settings (site, key, value) values
+  ('cn', 'whatsapp', '"213559533698"'::jsonb),
+  ('cn', 'contact', '{"email":"contact@central-network.dz","phones":["+213 (0)21 00 00 00","+213 (0)5 00 00 00 00"],"fax":"Tél/Fax : 021 00 00 00","address":{"fr":"Cité DNC G8, Bt D, N°07, Garidi 1, Kouba, 16006 Alger, Algérie","en":"Cité DNC G8, Bt D, N°07, Garidi 1, Kouba, 16006 Algiers, Algeria","ar":"حي DNC G8، عمارة D، رقم 07، قاريدي 1، القبة، 16006 الجزائر العاصمة"}}'::jsonb),
+  ('cn', 'hero', '{"fr":{"title":"","sub":""},"en":{"title":"","sub":""},"ar":{"title":"","sub":""}}'::jsonb)
+on conflict (site, key) do nothing;
 
 -- catch-all category for the full catalog import
 insert into categories (id,icon,name,blurb,sort) values

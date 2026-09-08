@@ -26,7 +26,7 @@ async function Data() {
       </div>
       <div className="adm-panel">
         <div className="adm-panel-hd"><h2>Visites — 30 jours</h2></div>
-        <div className="adm-panel-bd"><AreaChart data={a.visitsByDay} labels={labels} color="#FF5A1F" /></div>
+        <div className="adm-panel-bd"><AreaChart data={a.visitsByDay} labels={labels} color="#0E63E6" /></div>
       </div>
       <div className="adm-row c2">
         <div className="adm-panel"><div className="adm-panel-hd"><h2>Pages les plus vues</h2></div><div className="adm-panel-bd"><Bars items={a.topPages} /></div></div>

@@ -2,8 +2,9 @@
 // /api/chat — point d'entrée du chat de l'assistant Central Network.
 // ----------------------------------------------------------------------------
 // Pourquoi un proxy et pas le script widget de la plateforme ?
-// Le widget d-tech-ai appelle « /api/widget/messages » en chemin RELATIF : il ne
-// fonctionne donc que sur le domaine de la plateforme elle-même. En passant par
+// Le widget d'une plateforme de chat appelle « /api/widget/messages » en chemin
+// RELATIF : il ne fonctionne donc que sur le domaine de la plateforme
+// elle-même. En passant par
 // cette route, le navigateur du visiteur parle à central-network.dz, et c'est le serveur
 // Central Network qui relaie vers la plateforme. Avantages :
 //   • plus de problème d'origine différente (CORS) ;
@@ -18,6 +19,7 @@
 import { getAiConfig } from '@/lib/queries';
 import { answer } from '@/lib/ai/assistant';
 import { createAdminClient, hasSupabase } from '@/lib/supabase/server';
+import { hit } from '@/lib/ratelimit';
 import { SITE } from '@/lib/site';
 
 export const runtime = 'nodejs';
@@ -59,6 +61,21 @@ function streamText(text, { conversationId = null, products = [], source }) {
 }
 
 export async function POST(req) {
+  // ---- Limitation de débit -------------------------------------------------
+  // Ce point d'entrée est public et relaie vers une plateforme IA facturée à
+  // l'usage. Sans plafond, un script pouvait envoyer des messages en boucle :
+  // facture d'IA, table ai_messages saturée, et le chat inutilisable pour les
+  // vrais visiteurs.
+  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim()
+    || req.headers.get('x-real-ip') || 'local';
+  const rl = hit(`chat:${ip}`, 20, 60_000);
+  if (!rl.ok) {
+    return new Response(JSON.stringify({ error: 'rate_limited' }), {
+      status: 429,
+      headers: { 'Content-Type': 'application/json', 'Retry-After': String(rl.retryAfter) },
+    });
+  }
+
   let body = {};
   try { body = await req.json(); } catch { /* corps illisible */ }
 
@@ -80,14 +97,19 @@ export async function POST(req) {
     });
   }
 
-  log(sessionId, 'user', message);
+  // `await` volontaire : sur Vercel l'instance peut être gelée dès la réponse
+  // envoyée, et un log non attendu se perdait au hasard.
+  await log(sessionId, 'user', message);
 
-  // ---- Mode plateforme (d-tech-ai / messaging-ai) --------------------------
-  if (cfg.provider === 'dtech' && cfg.base_url && cfg.widget_key) {
+  // ---- Mode plateforme externe ---------------------------------------------
+  if (cfg.provider !== 'builtin' && cfg.base_url && cfg.widget_key) {
     const upstream = `${String(cfg.base_url).replace(/\/+$/, '')}/api/widget/messages`;
+    // `timeout` est déclaré HORS du try pour pouvoir être annulé dans le catch :
+    // sans cela, un appel en échec laissait un minuteur de 45 s tourner pour rien.
+    let timeout;
     try {
       const ctrl = new AbortController();
-      const timeout = setTimeout(() => ctrl.abort(), 45000);
+      timeout = setTimeout(() => ctrl.abort(), 45000);
       const res = await fetch(upstream, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -105,7 +127,7 @@ export async function POST(req) {
         // La plateforme est là mais refuse : on ne montre pas d'erreur brute au
         // visiteur, l'assistant intégré répond à partir du catalogue.
         const fb = await answer(message, lang);
-        log(sessionId, 'assistant', fb.text);
+        await log(sessionId, 'assistant', fb.text);
         return new Response(streamText(fb.text, { products: fb.products, source: `fallback:http_${res.status}` }), { headers: SSE_HEADERS });
       }
 
@@ -118,7 +140,9 @@ export async function POST(req) {
           const { value, done } = await reader.read();
           if (done) {
             clearTimeout(timeout);
-            if (collected) log(sessionId, 'assistant', collected);
+            // Attendu avant close() : sinon l'écriture était coupée par le gel
+            // de l'instance et la conversation n'apparaissait pas dans /admin/ai.
+            if (collected) await log(sessionId, 'assistant', collected);
             controller.close();
             return;
           }
@@ -132,8 +156,9 @@ export async function POST(req) {
       });
       return new Response(stream, { headers: SSE_HEADERS });
     } catch (e) {
+      clearTimeout(timeout);
       const fb = await answer(message, lang);
-      log(sessionId, 'assistant', fb.text);
+      await log(sessionId, 'assistant', fb.text);
       const reason = e?.name === 'AbortError' ? 'timeout' : 'network';
       return new Response(streamText(fb.text, { products: fb.products, source: `fallback:${reason}` }), { headers: SSE_HEADERS });
     }
@@ -141,6 +166,6 @@ export async function POST(req) {
 
   // ---- Mode intégré (catalogue) --------------------------------------------
   const res = await answer(message, lang);
-  log(sessionId, 'assistant', res.text);
+  await log(sessionId, 'assistant', res.text);
   return new Response(streamText(res.text, { products: res.products, source: 'builtin' }), { headers: SSE_HEADERS });
 }

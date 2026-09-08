@@ -15,7 +15,7 @@ create table if not exists brands (
   id          text primary key,
   name        text not null,
   short       text not null,
-  color       text not null default '#FF5A1F',
+  color       text not null default '#0E63E6',
   description jsonb not null default '{}'::jsonb,   -- { fr, en, ar }
   sort        int  not null default 0,
   created_at  timestamptz not null default now()

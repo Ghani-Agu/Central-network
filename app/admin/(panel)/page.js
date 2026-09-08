@@ -13,7 +13,7 @@ function ago(d) {
   if (s < 86400) return `il y a ${Math.floor(s / 3600)} h`;
   return `il y a ${Math.floor(s / 86400)} j`;
 }
-const HEX = { orange:'#FF5A1F', amber:'#F59E0B', gold:'#C98A14', teal:'#0E9488', green:'#1F9D55', rose:'#E0533D', blue:'#3B82F6', slate:'#7C7167' };
+const HEX = { orange:'#0E63E6', amber:'#F59E0B', gold:'#C98A14', teal:'#0E9488', green:'#1F9D55', rose:'#E0533D', blue:'#3B82F6', slate:'#7C7167' };
 function Kpi({ c, icon, n, label, trend, spark }) {
   return (
     <div className="kpi" data-c={c}>
@@ -39,7 +39,7 @@ async function DashboardData() {
   const k = d.kpis;
   const dayLabels = d.days14.map((x) => x.slice(5).replace('-', '/'));
   const devices = ['desktop', 'mobile', 'tablet'].map((kk) => ({ label: kk, value: d.devices[kk] || 0 })).filter((x) => x.value);
-  const statusColors = { new: '#FF5A1F', contacted: '#0E9488', quoted: '#1F9D55', closed: '#7C7167' };
+  const statusColors = { new: '#0E63E6', contacted: '#0E9488', quoted: '#1F9D55', closed: '#7C7167' };
   const qStatus = Object.entries(d.qStatus).map(([label, value]) => ({ label, value, color: statusColors[label] || '#F59E0B' }));
 
   return (
@@ -62,7 +62,7 @@ async function DashboardData() {
       <div className="adm-row c2">
         <div className="adm-panel">
           <div className="adm-panel-hd"><h2>Trafic — 14 jours</h2><span className="muted">visites par jour</span></div>
-          <div className="adm-panel-bd"><AreaChart data={d.visitsByDay} labels={dayLabels} color="#FF5A1F" /></div>
+          <div className="adm-panel-bd"><AreaChart data={d.visitsByDay} labels={dayLabels} color="#0E63E6" /></div>
         </div>
         <div className="adm-panel">
           <div className="adm-panel-hd"><h2>Appareils</h2></div>

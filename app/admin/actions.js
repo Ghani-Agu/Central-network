@@ -33,10 +33,12 @@ function friendly(error, what = 'Cet élément') {
     return `Le champ « ${fr} » est obligatoire.`;
   }
   if (/column "(\w+)" .*does not exist/i.test(m)) {
-    return 'La base n\'est pas à jour : lancez apply-upgrade.bat une fois, puis réessayez.';
+    return 'La base n\'est pas à jour. Ouvrez Supabase → SQL Editor → New query, collez le fichier '
+      + 'supabase/fix-all.sql du projet, cliquez Run, puis réessayez.';
   }
   if (/relation "(\w+)" does not exist/i.test(m)) {
-    return 'La base n\'est pas à jour : lancez apply-upgrade.bat une fois, puis réessayez.';
+    return 'La base n\'est pas à jour. Ouvrez Supabase → SQL Editor → New query, collez le fichier '
+      + 'supabase/fix-all.sql du projet, cliquez Run, puis réessayez.';
   }
   if (/JWT|Invalid API key/i.test(m)) return 'Clé Supabase invalide — vérifiez SUPABASE_SERVICE_ROLE_KEY.';
   return m || 'Erreur inconnue.';
@@ -46,6 +48,36 @@ export async function signOutAction() {
   const sb = await createClient();
   await sb.auth.signOut();
   redirect('/admin/login');
+}
+
+// ============================================================================
+// Colonnes qui n'existent que sur une base MIGRÉE (supabase/fix-all.sql).
+// ----------------------------------------------------------------------------
+// PostgREST rejette la requête ENTIÈRE dès qu'une colonne citée est inconnue.
+// Tant que la migration n'était pas appliquée, `images` et `featured` faisaient
+// donc échouer CHAQUE enregistrement de produit — c'est la cause du
+// « je modifie un produit et je ne peux pas l'enregistrer ». On réessaie
+// maintenant sans les colonnes fautives : la fiche est sauvegardée dans tous
+// les cas, et l'admin est prévenu de ce qui n'a pas pu être stocké.
+// ============================================================================
+const OPTIONAL_PRODUCT_COLS = ['images', 'featured', 'price'];
+
+async function upsertTolerant(sb, table, row, onConflict, optional) {
+  const attempt = { ...row };
+  const dropped = [];
+  for (let i = 0; i <= optional.length; i++) {
+    const { error } = await sb.from(table).upsert(attempt, { onConflict });
+    if (!error) return { error: null, dropped };
+    // « column "x" does not exist » / « Could not find the 'x' column »
+    const miss = optional.find((c) => c in attempt
+      && new RegExp(`['"\`]?${c}['"\`]?\\s+column|column ['"\`]?${c}['"\`]?`, 'i').test(error.message || ''));
+    if (!miss) return { error, dropped };
+    delete attempt[miss];
+    dropped.push(miss);
+  }
+  // Toutes les colonnes optionnelles ont été retirées et l'upsert échoue encore :
+  // on remonte l'échec plutôt que d'annoncer un succès imaginaire.
+  return { error: new Error('Enregistrement impossible.'), dropped };
 }
 
 // ---------- Products ----------
@@ -69,33 +101,79 @@ export async function upsertProduct(p) {
   if (!row.name) return { ok: false, error: 'Le nom du produit est obligatoire.' };
   if (!row.code) return { ok: false, error: 'La référence (code) est obligatoire.' };
   if (!row.id) return { ok: false, error: 'Identifiant impossible à déduire — saisissez-le manuellement.' };
-  const { error } = await sb.from('products').upsert(row, { onConflict: 'id' });
+  const { error, dropped } = await upsertTolerant(sb, 'products', row, 'id', OPTIONAL_PRODUCT_COLS);
   if (error) return { ok: false, error: friendly(error, 'Ce produit') };
-  revalidatePath('/admin/products'); revalidatePath('/admin/showcase'); revalidatePath('/', 'layout');
-  return { ok: true, id: row.id };
+  revalidatePath('/admin/products'); revalidatePath('/admin/showcase'); revalidatePath('/admin/arrivals'); revalidatePath('/', 'layout');
+  return {
+    ok: true,
+    id: row.id,
+    warn: dropped.length
+      ? `Produit enregistré, mais ${dropped.join(', ')} n'a pas pu être stocké : lancez supabase/fix-all.sql une fois.`
+      : null,
+  };
 }
 export async function deleteProduct(id) {
   await requireAdmin();
   const sb = createAdminClient();
-  const { error } = await sb.from('products').delete().eq('id', id);
-  if (error) return { ok: false, error: error.message };
-  revalidatePath('/admin/products'); revalidatePath('/');
+  const pid = s(id, 60);
+  if (!pid) return { ok: false, error: 'Identifiant manquant.' };
+  // Les listes de mise en avant référencent le produit. Selon l'ordre
+  // d'application des migrations, la contrainte peut ne pas être en
+  // « on delete cascade » : on nettoie donc explicitement avant de supprimer,
+  // sinon la suppression échoue avec une erreur de clé étrangère illisible.
+  for (const t of ['featured_picks', 'new_arrivals']) {
+    try { await sb.from(t).delete().eq('product_id', pid); } catch { /* table absente */ }
+  }
+  const { error } = await sb.from('products').delete().eq('id', pid);
+  if (error) return { ok: false, error: friendly(error, 'Ce produit') };
+  revalidatePath('/admin/products'); revalidatePath('/admin/showcase'); revalidatePath('/admin/arrivals'); revalidatePath('/', 'layout');
   return { ok: true };
 }
 export async function toggleProductActive(id, active) {
   await requireAdmin();
   const sb = createAdminClient();
-  await sb.from('products').update({ active }).eq('id', id);
-  revalidatePath('/admin/products'); revalidatePath('/');
+  const { error } = await sb.from('products').update({ active: !!active }).eq('id', s(id, 60));
+  if (error) return { ok: false, error: friendly(error, 'Ce produit') };
+  revalidatePath('/admin/products'); revalidatePath('/', 'layout');
   return { ok: true };
 }
-// Mis en avant : le produit remonte en tête du catalogue public.
+// ----------------------------------------------------------------------------
+// Étoile ★ « mis en avant » de la liste des produits.
+// ----------------------------------------------------------------------------
+// La vitrine vit dans `featured_picks`, qui est PAR SITE. La colonne
+// `products.featured`, elle, appartient au catalogue PARTAGÉ avec World
+// Business Plus : l'écrire ferait apparaître ou disparaître le produit de la
+// vitrine du voisin. On n'écrit donc `featured_picks`, et on ne retombe sur la
+// colonne partagée que si cette table n'existe pas encore (base non migrée).
+// ----------------------------------------------------------------------------
 export async function toggleProductFeatured(id, featured) {
   await requireAdmin();
   const sb = createAdminClient();
-  const { error } = await sb.from('products').update({ featured }).eq('id', id);
-  if (error) return { ok: false, error: error.message };
-  revalidatePath('/admin/products'); revalidatePath('/');
+  const pid = s(id, 60);
+  if (!pid) return { ok: false, error: 'Identifiant manquant.' };
+
+  let missing = false;
+  if (featured) {
+    const { data: last } = await sb.from('featured_picks').select('rank')
+      .eq('site', SITE).order('rank', { ascending: false }).limit(1).maybeSingle();
+    const { error } = await sb.from('featured_picks')
+      .upsert({ site: SITE, product_id: pid, rank: (last?.rank ?? -1) + 1 }, { onConflict: 'site,product_id' });
+    if (error && !missingTable(error)) return { ok: false, error: friendly(error, 'La vitrine') };
+    missing = !!error;
+  } else {
+    const { error } = await sb.from('featured_picks')
+      .delete().eq('site', SITE).eq('product_id', pid);
+    if (error && !missingTable(error)) return { ok: false, error: friendly(error, 'La vitrine') };
+    missing = !!error;
+  }
+
+  // Repli uniquement (base non migrée) : colonne partagée entre les deux sites.
+  if (missing) {
+    const { error } = await sb.from('products').update({ featured: !!featured }).eq('id', pid);
+    if (error) return { ok: false, error: friendly(error, 'Ce produit') };
+  }
+
+  revalidatePath('/admin/products'); revalidatePath('/admin/showcase'); revalidatePath('/', 'layout');
   return { ok: true };
 }
 
@@ -139,7 +217,11 @@ export async function deleteBrand(id) {
   await requireAdmin();
   const sb = createAdminClient();
   const bid = s(id, 60);
-  const { count } = await sb.from('products').select('id', { count: 'exact', head: true }).eq('brand', bid);
+  // Si ce comptage échoue, `count` vaut null et le garde-fou disparaissait en
+  // silence — la marque était supprimée alors que des produits l'utilisent.
+  const { count, error: countErr } = await sb.from('products')
+    .select('id', { count: 'exact', head: true }).eq('brand', bid);
+  if (countErr) return { ok: false, error: friendly(countErr, 'Cette marque') };
   if (count) {
     return { ok: false, error: `Impossible : ${count} produit(s) utilisent encore cette marque. Changez leur marque d'abord.` };
   }
@@ -183,7 +265,9 @@ export async function deleteCategory(id) {
   await requireAdmin();
   const sb = createAdminClient();
   const cid = s(id, 60);
-  const { count } = await sb.from('products').select('id', { count: 'exact', head: true }).eq('cat', cid);
+  const { count, error: countErr } = await sb.from('products')
+    .select('id', { count: 'exact', head: true }).eq('cat', cid);
+  if (countErr) return { ok: false, error: friendly(countErr, 'Cette catégorie') };
   if (count) {
     return { ok: false, error: `Impossible : ${count} produit(s) sont encore dans cette catégorie. Déplacez-les d'abord.` };
   }
@@ -194,40 +278,59 @@ export async function deleteCategory(id) {
 }
 
 // ---------- Leads / moderation ----------
+// Ces actions ignoraient l'erreur renvoyée par Supabase et répondaient
+// TOUJOURS { ok: true } : approuver un avis, changer un statut ou supprimer une
+// ligne semblait réussir même quand rien n'avait été écrit. Chacune vérifie
+// désormais le résultat et renvoie un message lisible.
+async function mutate(run, paths, what) {
+  const { error } = await run();
+  if (error) return { ok: false, error: friendly(error, what) };
+  paths.forEach((p) => revalidatePath(p));
+  return { ok: true };
+}
+
+// NOTE : chaque requête est limitée au site courant (`.eq('site', SITE)`).
+// La base est partagée avec World Business Plus : sans ce filtre, un identifiant
+// deviné suffisait à modifier ou supprimer les devis, messages, avis et abonnés
+// de l'autre site.
 export async function updateQuoteStatus(id, status) {
   await requireAdmin(); const sb = createAdminClient();
-  await sb.from('quote_requests').update({ status: s(status, 30) }).eq('id', id);
-  revalidatePath('/admin/quotes'); revalidatePath('/admin'); return { ok: true };
+  return mutate(() => sb.from('quote_requests').update({ status: s(status, 30) }).eq('id', id).eq('site', SITE),
+    ['/admin/quotes', '/admin'], 'Cette demande');
 }
 export async function deleteQuote(id) {
   await requireAdmin(); const sb = createAdminClient();
-  await sb.from('quote_requests').delete().eq('id', id);
-  revalidatePath('/admin/quotes'); revalidatePath('/admin'); return { ok: true };
+  return mutate(() => sb.from('quote_requests').delete().eq('id', id).eq('site', SITE),
+    ['/admin/quotes', '/admin'], 'Cette demande');
 }
 export async function updateMessageStatus(id, status) {
   await requireAdmin(); const sb = createAdminClient();
-  await sb.from('contact_messages').update({ status: s(status, 30) }).eq('id', id);
-  revalidatePath('/admin/messages'); revalidatePath('/admin'); return { ok: true };
+  return mutate(() => sb.from('contact_messages').update({ status: s(status, 30) }).eq('id', id).eq('site', SITE),
+    ['/admin/messages', '/admin'], 'Ce message');
 }
 export async function deleteMessage(id) {
   await requireAdmin(); const sb = createAdminClient();
-  await sb.from('contact_messages').delete().eq('id', id);
-  revalidatePath('/admin/messages'); revalidatePath('/admin'); return { ok: true };
+  return mutate(() => sb.from('contact_messages').delete().eq('id', id).eq('site', SITE),
+    ['/admin/messages', '/admin'], 'Ce message');
 }
 export async function setReviewApproved(id, approved) {
   await requireAdmin(); const sb = createAdminClient();
-  await sb.from('reviews').update({ approved }).eq('id', id);
-  revalidatePath('/admin/reviews'); return { ok: true };
+  // Un avis publié apparaît aussitôt sur la fiche produit : on revalide aussi
+  // les pages publiques.
+  const res = await mutate(() => sb.from('reviews').update({ approved: !!approved }).eq('id', id).eq('site', SITE),
+    ['/admin/reviews', '/admin'], 'Cet avis');
+  if (res.ok) revalidatePath('/', 'layout');
+  return res;
 }
 export async function deleteReview(id) {
   await requireAdmin(); const sb = createAdminClient();
-  await sb.from('reviews').delete().eq('id', id);
-  revalidatePath('/admin/reviews'); return { ok: true };
+  return mutate(() => sb.from('reviews').delete().eq('id', id).eq('site', SITE),
+    ['/admin/reviews', '/admin'], 'Cet avis');
 }
 export async function deleteSubscriber(id) {
   await requireAdmin(); const sb = createAdminClient();
-  await sb.from('newsletter_subscribers').delete().eq('id', id);
-  revalidatePath('/admin/subscribers'); return { ok: true };
+  return mutate(() => sb.from('newsletter_subscribers').delete().eq('id', id).eq('site', SITE),
+    ['/admin/subscribers', '/admin'], 'Cet abonné');
 }
 
 // ---------- Settings & clients ----------
@@ -235,7 +338,7 @@ export async function saveSetting(key, value) {
   await requireAdmin();
   const sb = createAdminClient();
   const { error } = await sb.from('settings').upsert({ site: SITE, key: s(key, 60), value, updated_at: new Date().toISOString() }, { onConflict: 'site,key' });
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: friendly(error, 'Ce réglage') };
   revalidatePath('/admin/settings'); revalidatePath('/', 'layout');
   return { ok: true };
 }
@@ -244,25 +347,37 @@ export async function addClient(name) {
   const nm = s(name, 200); if (!nm) return { ok: false, error: 'Nom requis' };
   const sb = createAdminClient();
   const { error } = await sb.from('clients').insert({ name: nm, sort: 999, site: SITE });
-  if (error) return { ok: false, error: error.message };
+  if (error) return { ok: false, error: friendly(error, 'Ce client') };
   revalidatePath('/admin/settings'); revalidatePath('/', 'layout');
   return { ok: true };
 }
 export async function deleteClient(id) {
   await requireAdmin();
   const sb = createAdminClient();
-  await sb.from('clients').delete().eq('id', id);
-  revalidatePath('/admin/settings'); revalidatePath('/', 'layout');
-  return { ok: true };
+  const res = await mutate(() => sb.from('clients').delete().eq('id', id).eq('site', SITE),
+    ['/admin/settings'], 'Ce client');
+  // La liste des clients est rendue par le layout public : sans le second
+  // argument 'layout', le client supprimé restait affiché sur le site.
+  if (res.ok) revalidatePath('/', 'layout');
+  return res;
 }
 
-// ---------- Email campaigns ----------
+// ============================================================================
+// CAMPAGNES E-MAIL
+// ----------------------------------------------------------------------------
+// La base est partagée avec World Business Plus. Ces actions ne filtraient PAS
+// sur `site` : l'administrateur d'un site pouvait modifier, supprimer et surtout
+// ENVOYER une campagne appartenant à l'autre site — vers sa propre liste
+// d'abonnés. Chaque requête est désormais limitée au site courant.
+// ============================================================================
 export async function createCampaign() {
   await requireAdmin();
   const sb = createAdminClient();
   const { data, error } = await sb.from('email_campaigns')
     .insert({ subject: 'Nouvelle campagne', body_html: '', site: SITE }).select('id').single();
-  if (error) throw new Error(error.message);
+  // Message lisible plutôt qu'une erreur Postgres brute (masquée en production
+  // par Next en un « digest » opaque, donc indéboguable pour l'admin).
+  if (error) throw new Error(friendly(error, 'Cette campagne'));
   redirect(`/admin/campaigns/${data.id}`);
 }
 
@@ -275,8 +390,9 @@ export async function updateCampaign(id, p) {
     body_html: s(p.body_html, 100000) || '',
     updated_at: new Date().toISOString(),
   };
-  const { error } = await sb.from('email_campaigns').update(row).eq('id', s(id, 60));
-  if (error) return { ok: false, error: error.message };
+  const { error } = await sb.from('email_campaigns').update(row)
+    .eq('id', s(id, 60)).eq('site', SITE);
+  if (error) return { ok: false, error: friendly(error, 'Cette campagne') };
   revalidatePath(`/admin/campaigns/${id}`); revalidatePath('/admin/campaigns');
   return { ok: true };
 }
@@ -284,9 +400,8 @@ export async function updateCampaign(id, p) {
 export async function deleteCampaign(id) {
   await requireAdmin();
   const sb = createAdminClient();
-  await sb.from('email_campaigns').delete().eq('id', s(id, 60));
-  revalidatePath('/admin/campaigns');
-  return { ok: true };
+  return mutate(() => sb.from('email_campaigns').delete().eq('id', s(id, 60)).eq('site', SITE),
+    ['/admin/campaigns'], 'Cette campagne');
 }
 
 function renderCampaignHtml(campaign, { unsubscribeUrl, sendId }) {
@@ -301,7 +416,8 @@ export async function sendTestCampaign(id, email) {
   const to = s(email, 200);
   if (!to || !to.includes('@')) return { ok: false, error: 'E-mail invalide' };
   const sb = createAdminClient();
-  const { data: c } = await sb.from('email_campaigns').select('*').eq('id', s(id, 60)).single();
+  const { data: c } = await sb.from('email_campaigns').select('*')
+    .eq('id', s(id, 60)).eq('site', SITE).maybeSingle();
   if (!c) return { ok: false, error: 'Campagne introuvable' };
   const html = renderCampaignHtml(c, { unsubscribeUrl: `${siteUrl()}/newsletter/unsubscribe?token=TEST`, sendId: null });
   const r = await sendEmail({ to, subject: `[TEST] ${c.subject}`, html });
@@ -312,7 +428,8 @@ export async function sendCampaign(id) {
   await requireAdmin();
   const sb = createAdminClient();
   const cid = s(id, 60);
-  const { data: c } = await sb.from('email_campaigns').select('*').eq('id', cid).single();
+  const { data: c } = await sb.from('email_campaigns').select('*')
+    .eq('id', cid).eq('site', SITE).maybeSingle();
   if (!c) return { ok: false, error: 'Campagne introuvable' };
   if (c.status === 'sent') return { ok: false, error: 'Campagne déjà envoyée' };
   const { data: subs } = await sb.from('newsletter_subscribers')
@@ -342,32 +459,87 @@ export async function sendCampaign(id) {
 // ----------------------------------------------------------------------------
 // L'admin choisit une catégorie + une marque pour filtrer, puis sélectionne et
 // ordonne les produits. L'ordre est propre à chaque site (le catalogue lui-même
-// reste partagé avec Central Network).
+// reste partagé avec World Business Plus).
 // ============================================================================
+
+// Plafond de la sélection — doit rester égal à MAX_PICKS dans
+// components/admin/ShowcaseManager.jsx.
+const MAX_PICKS = 200;
+
+// « table absente » et non « colonne absente » : PGRST205 vise la table,
+// PGRST204 vise une colonne. Confondre les deux masquerait une vraie erreur.
+const missingTable = (error) => error?.code === 'PGRST205'
+  || /relation .* does not exist|could not find the table/i.test(String(error?.message || error || ''));
+
+/**
+ * Écrit une liste ordonnée (vitrine ou nouveautés) dans sa table dédiée.
+ * Si la table n'existe pas encore, on ne renvoie plus une erreur sèche :
+ * la sélection est repliée sur products.featured pour la vitrine, et l'admin
+ * reçoit un avertissement qui explique quoi faire.
+ */
+async function writeRankedList(sb, table, ids, label) {
+  const del = await sb.from(table).delete().eq('site', SITE);
+  if (del.error) {
+    if (missingTable(del.error)) return { missing: true };
+    return { error: friendly(del.error, label) };
+  }
+  if (ids.length) {
+    const rows = ids.map((product_id, i) => ({ site: SITE, product_id, rank: i }));
+    const { error } = await sb.from(table).insert(rows);
+    if (error) {
+      if (missingTable(error)) return { missing: true };
+      return { error: friendly(error, label) };
+    }
+  }
+  return { ok: true };
+}
+
+/**
+ * Repli pour une base NON migrée : marque la sélection dans products.featured.
+ *
+ * ⚠️ La table `products` est PARTAGÉE entre Central Network et World Business
+ * Plus, et `featured` n'a pas de colonne `site`. Remettre à false tous les
+ * produits marqués effacerait donc aussi la vitrine de l'autre site. On ne
+ * l'appelle QUE si la table featured_picks n'existe pas — dès qu'elle existe,
+ * c'est elle qui porte la vitrine, par site, et cette colonne n'est plus touchée.
+ */
+async function syncFeaturedColumn(sb, ids) {
+  const off = await sb.from('products').update({ featured: false }).eq('featured', true);
+  if (off.error) return false; // colonne absente : base non migrée
+  if (ids.length) await sb.from('products').update({ featured: true }).in('id', ids);
+  return true;
+}
 
 /** Remplace toute la vitrine par la liste ordonnée fournie. */
 export async function saveShowcase(productIds) {
   await requireAdmin();
   const sb = createAdminClient();
   const ids = Array.from(new Set((Array.isArray(productIds) ? productIds : [])
-    .map((x) => s(x, 60)).filter(Boolean))).slice(0, 60);
+    .map((x) => s(x, 60)).filter(Boolean))).slice(0, MAX_PICKS);
 
-  const del = await sb.from('featured_picks').delete().eq('site', SITE);
-  if (del.error) return { ok: false, error: friendly(del.error, 'La vitrine') };
+  const res = await writeRankedList(sb, 'featured_picks', ids, 'La vitrine');
+  if (res.error) return { ok: false, error: res.error };
 
-  if (ids.length) {
-    const rows = ids.map((product_id, i) => ({ site: SITE, product_id, rank: i }));
-    const { error } = await sb.from('featured_picks').insert(rows);
-    if (error) return { ok: false, error: friendly(error, 'La vitrine') };
-  }
-
-  // On garde products.featured synchronisé : la colonne sert au tri de secours
-  // et à l'étoile ★ dans la liste des produits.
-  await sb.from('products').update({ featured: false }).eq('featured', true);
-  if (ids.length) await sb.from('products').update({ featured: true }).in('id', ids);
+  // Uniquement en repli : voir l'avertissement sur syncFeaturedColumn.
+  const synced = res.missing ? await syncFeaturedColumn(sb, ids) : true;
 
   revalidatePath('/admin/showcase'); revalidatePath('/admin/products'); revalidatePath('/', 'layout');
-  return { ok: true, count: ids.length };
+
+  if (res.missing && !synced) {
+    return {
+      ok: false,
+      error: 'La base n\'est pas à jour : ni la table featured_picks ni la colonne products.featured n\'existent. '
+        + 'Collez supabase/fix-all.sql dans Supabase → SQL Editor → Run, puis réessayez.',
+    };
+  }
+  return {
+    ok: true,
+    count: ids.length,
+    warn: res.missing
+      ? 'Sélection enregistrée via l\'étoile ★, mais l\'ORDRE exact demande la table featured_picks : '
+        + 'collez supabase/fix-all.sql dans Supabase → SQL Editor → Run.'
+      : null,
+  };
 }
 
 /** Ajoute un produit à la fin de la vitrine. */
@@ -380,8 +552,11 @@ export async function addToShowcase(productId) {
     .eq('site', SITE).order('rank', { ascending: false }).limit(1).maybeSingle();
   const { error } = await sb.from('featured_picks')
     .upsert({ site: SITE, product_id: pid, rank: (last?.rank ?? -1) + 1 }, { onConflict: 'site,product_id' });
-  if (error) return { ok: false, error: friendly(error, 'La vitrine') };
-  await sb.from('products').update({ featured: true }).eq('id', pid);
+  if (error && !missingTable(error)) return { ok: false, error: friendly(error, 'La vitrine') };
+  // `products.featured` est PARTAGÉ avec World Business Plus (aucune colonne
+  // `site`) : l'écrire ferait apparaître le produit dans la vitrine de l'autre
+  // site. On ne s'en sert donc QUE en repli, si featured_picks n'existe pas.
+  if (error && missingTable(error)) await sb.from('products').update({ featured: true }).eq('id', pid);
   revalidatePath('/admin/showcase'); revalidatePath('/', 'layout');
   return { ok: true };
 }
@@ -392,8 +567,10 @@ export async function removeFromShowcase(productId) {
   const sb = createAdminClient();
   const pid = s(productId, 60);
   const { error } = await sb.from('featured_picks').delete().eq('site', SITE).eq('product_id', pid);
-  if (error) return { ok: false, error: friendly(error, 'La vitrine') };
-  await sb.from('products').update({ featured: false }).eq('id', pid);
+  if (error && !missingTable(error)) return { ok: false, error: friendly(error, 'La vitrine') };
+  // Même raison qu'au-dessus : la colonne `products.featured` est commune aux
+  // deux sites, on ne la remet à false qu'en repli (table featured_picks absente).
+  if (error && missingTable(error)) await sb.from('products').update({ featured: false }).eq('id', pid);
   revalidatePath('/admin/showcase'); revalidatePath('/', 'layout');
   return { ok: true };
 }
@@ -410,15 +587,16 @@ export async function saveArrivals(productIds) {
   await requireAdmin();
   const sb = createAdminClient();
   const ids = Array.from(new Set((Array.isArray(productIds) ? productIds : [])
-    .map((x) => s(x, 60)).filter(Boolean))).slice(0, 60);
+    .map((x) => s(x, 60)).filter(Boolean))).slice(0, MAX_PICKS);
 
-  const del = await sb.from('new_arrivals').delete().eq('site', SITE);
-  if (del.error) return { ok: false, error: friendly(del.error, 'Les nouveautés') };
-
-  if (ids.length) {
-    const rows = ids.map((product_id, i) => ({ site: SITE, product_id, rank: i }));
-    const { error } = await sb.from('new_arrivals').insert(rows);
-    if (error) return { ok: false, error: friendly(error, 'Les nouveautés') };
+  const res = await writeRankedList(sb, 'new_arrivals', ids, 'Les nouveautés');
+  if (res.error) return { ok: false, error: res.error };
+  if (res.missing) {
+    return {
+      ok: false,
+      error: 'La table new_arrivals n\'existe pas encore. Collez supabase/fix-all.sql dans '
+        + 'Supabase → SQL Editor → Run (une seule fois), puis réessayez.',
+    };
   }
 
   // On ne touche PAS au champ `badge` de la fiche produit : la pastille
@@ -430,13 +608,19 @@ export async function saveArrivals(productIds) {
 
 // ============================================================================
 // ASSISTANT IA — configuration (table privée ai_config, jamais exposée au client)
+// ----------------------------------------------------------------------------
+// Aucun fournisseur n'est nommé ni imposé : 'builtin' répond à partir du
+// catalogue Central Network, 'external' relaie vers la plateforme de chat que
+// l'admin renseigne lui-même. 'dtech' est l'ancien nom de 'external', conservé
+// uniquement pour ne pas casser les configurations déjà en base.
 // ============================================================================
-const AI_PROVIDERS = ['dtech', 'builtin', 'off'];
+const AI_PROVIDERS = ['external', 'builtin', 'off'];
+const normProvider = (v) => (v === 'dtech' ? 'external' : (AI_PROVIDERS.includes(v) ? v : 'builtin'));
 
 export async function saveAiConfig(cfg) {
   await requireAdmin();
   const sb = createAdminClient();
-  const provider = AI_PROVIDERS.includes(cfg.provider) ? cfg.provider : 'builtin';
+  const provider = normProvider(cfg.provider);
   const row = {
     site: SITE,
     enabled: provider !== 'off' && !!cfg.enabled,
@@ -453,10 +637,13 @@ export async function saveAiConfig(cfg) {
     accent: s(cfg.accent, 20) || '#0E63E6',
     updated_at: new Date().toISOString(),
   };
-  if (row.provider === 'dtech') {
-    if (!row.base_url) return { ok: false, error: 'Renseignez l\'URL de votre plateforme IA (ex. https://app.messaging-ai.com).' };
-    if (!/^https?:\/\//i.test(row.base_url)) return { ok: false, error: 'L\'URL doit commencer par https://' };
-    if (!row.widget_key) return { ok: false, error: 'Renseignez la clé du widget (wgt_pk_…).' };
+  if (row.provider === 'external') {
+    if (!row.base_url) return { ok: false, error: 'Renseignez l\'adresse de votre plateforme de chat.' };
+    if (!/^https:\/\//i.test(row.base_url)) {
+      // HTTPS obligatoire : la clé du widget transite dans cette requête.
+      return { ok: false, error: 'L\'adresse doit commencer par https:// (le http simple n\'est pas chiffré).' };
+    }
+    if (!row.widget_key) return { ok: false, error: 'Renseignez la clé publique du widget.' };
   }
   const { error } = await sb.from('ai_config').upsert(row, { onConflict: 'site' });
   if (error) return { ok: false, error: friendly(error, 'La configuration IA') };
@@ -472,11 +659,32 @@ function splitLines(v) {
  * Teste la connexion à la plateforme IA sans rien enregistrer : envoie un vrai
  * message « ping » et regarde si le flux répond. Renvoie un diagnostic clair.
  */
+// Refuse les adresses internes. Sans ce garde-fou, cette action laisserait
+// sonder le réseau privé de l'hébergeur depuis le serveur Central Network —
+// y compris les services de métadonnées cloud (169.254.169.254) qui distribuent
+// des jetons d'accès. C'est la faille « SSRF ».
+function isPrivateHost(host) {
+  const h = String(host || '').toLowerCase();
+  if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.internal') || h.endsWith('.local')) return true;
+  if (/^\[?::1\]?$/.test(h) || /^\[?fd[0-9a-f]{2}:/i.test(h) || /^\[?fe80:/i.test(h)) return true;
+  const m = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (!m) return false;
+  const [a, b] = [Number(m[1]), Number(m[2])];
+  return a === 0 || a === 10 || a === 127
+    || (a === 169 && b === 254)                  // métadonnées cloud
+    || (a === 172 && b >= 16 && b <= 31)
+    || (a === 192 && b === 168)
+    || (a === 100 && b >= 64 && b <= 127);
+}
+
 export async function testAiConnection({ base_url, widget_key }) {
   await requireAdmin();
   const base = (s(base_url, 300) || '').replace(/\/+$/, '');
   const key = s(widget_key, 200);
-  if (!base || !/^https?:\/\//i.test(base)) return { ok: false, error: 'URL invalide — elle doit commencer par https://' };
+  if (!base || !/^https:\/\//i.test(base)) return { ok: false, error: 'Adresse invalide — elle doit commencer par https://' };
+  let host = '';
+  try { host = new URL(base).hostname; } catch { return { ok: false, error: 'Adresse invalide.' }; }
+  if (isPrivateHost(host)) return { ok: false, error: 'Adresse réseau interne refusée. Indiquez l\'adresse publique de votre plateforme.' };
   if (!key) return { ok: false, error: 'Clé du widget manquante.' };
 
   const url = `${base}/api/widget/messages`;

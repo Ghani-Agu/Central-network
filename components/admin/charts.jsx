@@ -1,9 +1,9 @@
 /* Lightweight, dependency-free charts (render fine in server components). */
 import React from 'react';
 
-const PALETTE = ['#FF5A1F', '#F59E0B', '#0E9488', '#1F9D55', '#C98A14', '#E0533D', '#3B82F6', '#7C7167'];
+const PALETTE = ['#0E63E6', '#F59E0B', '#0E9488', '#1F9D55', '#C98A14', '#E0533D', '#3B82F6', '#7C7167'];
 
-export function Sparkline({ data = [], color = '#FF5A1F', width = 140, height = 38 }) {
+export function Sparkline({ data = [], color = '#0E63E6', width = 140, height = 38 }) {
   const vals = data.length ? data : [0, 0];
   const max = Math.max(...vals, 1), min = Math.min(...vals, 0);
   const span = max - min || 1;
@@ -23,7 +23,7 @@ export function Sparkline({ data = [], color = '#FF5A1F', width = 140, height = 
   );
 }
 
-export function AreaChart({ data = [], labels = [], color = '#FF5A1F', height = 230 }) {
+export function AreaChart({ data = [], labels = [], color = '#0E63E6', height = 230 }) {
   const W = 760, H = height, padB = 26, padL = 32, padT = 12;
   const vals = data.length ? data : [0];
   const max = Math.max(...vals, 1);

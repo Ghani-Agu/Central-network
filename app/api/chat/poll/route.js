@@ -1,13 +1,14 @@
 // ============================================================================
 // /api/chat/poll — récupère les réponses arrivées APRÈS le tour de l'IA.
 // ----------------------------------------------------------------------------
-// Sur la plateforme d-tech-ai, une conversation peut être reprise par un
+// Sur une plateforme de chat externe, une conversation peut être reprise par un
 // conseiller humain (« handoff »). Le POST de streaming ne couvre que la réponse
 // immédiate de l'IA ; ce point d'entrée permet au chat de recevoir aussi les
 // messages du conseiller. Sans plateforme configurée, il renvoie simplement une
 // liste vide (le chat n'interroge alors plus rien).
 // ============================================================================
 import { getAiConfig } from '@/lib/queries';
+import { hit } from '@/lib/ratelimit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -17,6 +18,16 @@ const json = (obj, status = 200) => new Response(JSON.stringify(obj), {
 });
 
 export async function GET(req) {
+  // Comme /api/chat : point d'entrée public qui déclenche une lecture en base
+  // et un appel sortant vers la plateforme externe à CHAQUE requête. Le budget
+  // est plus large car le chat interroge cette route en boucle pendant qu'une
+  // conversation est ouverte.
+  const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim()
+    || req.headers.get('x-real-ip') || 'local';
+  if (!hit(`poll:${ip}`, 240, 60_000).ok) {
+    return json({ messages: [], aiActive: true, rateLimited: true }, 429);
+  }
+
   const url = new URL(req.url);
   const conversationId = (url.searchParams.get('conversationId') || '').slice(0, 80);
   const sessionId = (url.searchParams.get('sessionId') || '').slice(0, 80);
@@ -24,7 +35,7 @@ export async function GET(req) {
   if (!conversationId) return json({ messages: [], aiActive: true });
 
   const cfg = await getAiConfig();
-  if (!(cfg.enabled && cfg.provider === 'dtech' && cfg.base_url && cfg.widget_key)) {
+  if (!(cfg.enabled && cfg.provider !== 'builtin' && cfg.base_url && cfg.widget_key)) {
     return json({ messages: [], aiActive: true, supported: false });
   }
 

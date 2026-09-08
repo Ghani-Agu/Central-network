@@ -152,7 +152,7 @@ function Gallery({ product, brand }) {
         <Reveal className="pp-stage">
           <Badge kind={product.badge} />
           <div className="pp-stage-img"><ProductImage product={product} size="hero" /></div>
-          <span className="pp-brand-chip" style={{ '--bc': brand.color }}>{brand.short}</span>
+          <span className="pp-brand-chip" style={{ '--bc': brand?.color || '#0E63E6' }}>{brand?.short || ''}</span>
         </Reveal>
       </div>
     );
@@ -202,7 +202,7 @@ function Gallery({ product, brand }) {
         <button type="button" className="pp-expand" onClick={() => setBox(true)} aria-label="Agrandir l’image">
           <Icon name="zoom" size={17} />
         </button>
-        <span className="pp-brand-chip" style={{ '--bc': brand.color }}>{brand.short}</span>
+        <span className="pp-brand-chip" style={{ '--bc': brand?.color || '#0E63E6' }}>{brand?.short || ''}</span>
       </Reveal>
 
       {many && (
@@ -267,7 +267,9 @@ function Rail({ children, label }) {
 
 function FicheModal({ product, brand, onClose }) {
   const { t, lang, wbp } = useApp();
-  const cat = wbp.categoryById(product.cat);
+  // Catégorie introuvable (ligne supprimée en base) : sans ce repli, `cat[lang]`
+  // plus bas fait planter la fiche entière.
+  const cat = wbp.categoryById(product.cat) || { icon: 'box', fr: product.cat, en: product.cat, ar: product.cat };
   React.useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', onKey); return () => document.removeEventListener('keydown', onKey);
@@ -283,7 +285,7 @@ function FicheModal({ product, brand, onClose }) {
           <div className="fiche-img"><ProductImage product={product} size="hero" /></div>
           <div className="fiche-meta">
             <div className="fiche-meta-row"><span>{t('ref')}</span><b>{product.code}</b></div>
-            <div className="fiche-meta-row"><span>{t('brands')}</span><b>{brand.name}</b></div>
+            <div className="fiche-meta-row"><span>{t('brands')}</span><b>{brand?.name || product.brand}</b></div>
             <div className="fiche-meta-row"><span>{t('categories')}</span><b>{cat[lang]}</b></div>
             <table className="pp-spec-table fiche-specs"><tbody>{product.specs.map(([k, v], i) => <tr key={i}><th>{k}</th><td>{v}</td></tr>)}</tbody></table>
           </div>
@@ -303,18 +305,33 @@ function ReviewForm({ onSubmit, onCancel }) {
   const [title, setTitle] = React.useState('');
   const [body, setBody] = React.useState('');
   const [author, setAuthor] = React.useState('');
+  const [website, setWebsite] = React.useState('');   // piège à robots (honeypot)
+  // Sans ce verrou, un double-clic envoyait deux fois l'avis et consommait le
+  // quota anti-spam : le visiteur voyait « trop de tentatives » au lieu du merci.
+  const [sending, setSending] = React.useState(false);
   const valid = body.trim().length > 4 && author.trim().length > 1;
+  const send = async (e) => {
+    e.preventDefault();
+    if (!valid || sending) return;
+    setSending(true);
+    try { await onSubmit({ rating, title: title.trim(), body: body.trim(), author: author.trim(), website }); }
+    finally { setSending(false); }
+  };
   return (
-    <form className="rv-form" onSubmit={(e) => { e.preventDefault(); if (valid) onSubmit({ rating, title: title.trim(), body: body.trim(), author: author.trim() }); }}>
+    <form className="rv-form" onSubmit={send}>
       <div className="rv-form-rate"><span>{t('your_rating')}</span><Stars value={rating} size={26} onPick={setRating} /></div>
       <div className="rv-form-grid">
         <input className="rv-input" placeholder={t('your_name')} value={author} onChange={(e) => setAuthor(e.target.value)} />
         <input className="rv-input" placeholder={t('review_title_ph')} value={title} onChange={(e) => setTitle(e.target.value)} />
       </div>
       <textarea className="rv-input rv-textarea" placeholder={t('review_body_ph')} value={body} onChange={(e) => setBody(e.target.value)} rows={4} />
+      {/* Champ piège : masqué aux humains, aux lecteurs d'écran et à l'auto-remplissage. */}
+      <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, overflow: 'hidden' }}>
+        <input type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+      </div>
       <div className="rv-form-actions">
         <Btn variant="ghost" onClick={onCancel} type="button">{t('clear')}</Btn>
-        <button className="btn btn-primary btn-md" type="submit" disabled={!valid}>{t('submit_review')}</button>
+        <button className="btn btn-primary btn-md" type="submit" disabled={!valid || sending}>{sending ? '…' : t('submit_review')}</button>
       </div>
     </form>
   );
@@ -323,16 +340,17 @@ function ReviewForm({ onSubmit, onCancel }) {
 function ReviewSystem({ product, initialReviews }) {
   const { t } = useApp();
   const base = initialReviews || [];
-  const [extra, setExtra] = React.useState([]);
   const [helpful, setHelpful] = React.useState({});
   const [filter, setFilter] = React.useState(0);
   const [sort, setSort] = React.useState('recent');
   const [showForm, setShowForm] = React.useState(false);
   const [thanks, setThanks] = React.useState(false);
+  const [err, setErr] = React.useState('');
 
-  React.useEffect(() => { setExtra([]); setHelpful({}); setFilter(0); setShowForm(false); setThanks(false); }, [product.id]);
+  React.useEffect(() => { setHelpful({}); setFilter(0); setShowForm(false); setThanks(false); setErr(''); }, [product.id]);
 
-  const all = [...extra, ...base];
+  // L'avis n'apparaît publiquement qu'après validation : rien n'est ajouté ici.
+  const all = base;
   const dist = [5, 4, 3, 2, 1].map((s) => all.filter((r) => Math.round(r.rating) === s).length);
   const total = all.length || product.reviews;
   const avg = all.length ? all.reduce((a, r) => a + r.rating, 0) / all.length : product.rating;
@@ -347,9 +365,12 @@ function ReviewSystem({ product, initialReviews }) {
   view = [...view].sort(sorters[sort]);
 
   const submit = async (rev) => {
-    setExtra((e) => [{ ...rev, _id: 'u' + Date.now(), date: new Date().toISOString().slice(0, 10), helpful: 0, verified: false }, ...e]);
+    setErr('');
+    let res = null;
+    // L'action renvoie { ok:false, error } — elle ne lève pas d'exception.
+    try { res = await submitReview({ ...rev, product_id: product.id }); } catch { setErr(t('form_error')); return; }
+    if (!res?.ok) { setErr(res?.error && res.error !== 'invalid' ? res.error : t('form_invalid')); return; }
     setShowForm(false); setThanks(true); setTimeout(() => setThanks(false), 4000);
-    try { await submitReview({ ...rev, product_id: product.id }); } catch { /* optimistic; ignore */ }
   };
 
   return (
@@ -393,6 +414,7 @@ function ReviewSystem({ product, initialReviews }) {
             </div>
           </div>
           {thanks && <div className="rv-thanks"><Icon name="check" size={16} /> {t('review_thanks')}</div>}
+          {err && <p style={{ color: '#e5484d', fontSize: 13, padding: '4px 2px' }}>{err}</p>}
           {showForm && <ReviewForm onSubmit={submit} onCancel={() => setShowForm(false)} />}
           <div className="rv-list">
             {view.length === 0 && <p className="sec-sub" style={{ padding: '8px 2px' }}>{t('reviews_sub')} 0 {t('reviews')}.</p>}
@@ -427,7 +449,10 @@ function ReviewSystem({ product, initialReviews }) {
 export default function Product({ product, initialReviews }) {
   const { t, lang, nav, addToCart, wbp } = useApp();
   const brand = wbp.brandById(product.brand);
-  const cat = wbp.categoryById(product.cat);
+  // Marque ou catégorie absente du référentiel : les lectures ci-dessous
+  // (`cat[lang]`, `brand.color`…) jetaient une TypeError et la fiche produit
+  // renvoyait une erreur 500. On se replie sur l'identifiant brut.
+  const cat = wbp.categoryById(product.cat) || { icon: 'box', fr: product.cat, en: product.cat, ar: product.cat };
   const [qty, setQty] = React.useState(1);
   const [tab, setTab] = React.useState('overview');
   const [added, setAdded] = React.useState(false);
@@ -467,7 +492,7 @@ export default function Product({ product, initialReviews }) {
           <div className="pp-info">
             <Reveal as="div" className="pp-info-head">
               <div className="pp-brand-row">
-                <span className="pp-brand-tag" style={{ '--bc': brand.color }} onClick={() => nav('catalog', { brand: brand.id })}>{brand.name}</span>
+                <span className="pp-brand-tag" style={{ '--bc': brand?.color || '#0E63E6' }} onClick={() => brand && nav('catalog', { brand: brand.id })}>{brand?.name || product.brand}</span>
                 <span className="pp-stock"><span className="dot" /> {t('in_stock')}</span>
               </div>
               <h1 className="pp-title">{product.name}</h1>
@@ -524,7 +549,7 @@ export default function Product({ product, initialReviews }) {
               <table className="pp-spec-table"><tbody>
                 {product.specs.map(([k, v], i) => (<tr key={i}><th>{k}</th><td>{v}</td></tr>))}
                 <tr><th>{t('ref')}</th><td>{product.code}</td></tr>
-                <tr><th>{t('brands')}</th><td>{brand.name}</td></tr>
+                <tr><th>{t('brands')}</th><td>{brand?.name || product.brand}</td></tr>
               </tbody></table>
             )}
             {tab === 'documents' && (
